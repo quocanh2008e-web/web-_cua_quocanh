@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUỐC ANH BARBER | Đặt Lịch Cắt Tóc Chuyên Nghiệp</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Oswald -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        barber: {
+                            black: '#0c0c0e',
+                            dark: '#141417',
+                            card: '#1c1c21',
+                            border: '#2c2c35',
+                            gold: '#D4AF37',
+                            goldLight: '#f3d060',
+                            goldDark: '#aa8820',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141417;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2c2c35;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+        .ticket-cutout {
+            position: relative;
+        }
+        .ticket-cutout::before,
+        .ticket-cutout::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: #0c0c0e;
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        .ticket-cutout::before {
+            left: -12px;
+        }
+        .ticket-cutout::after {
+            right: -12px;
+        }
+    </style>
+</head>
+<body class="bg-barber-black text-gray-100 font-sans antialiased min-h-screen flex flex-col selection:bg-barber-gold selection:text-black">
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed top-5 right-5 z-50 transform transition-all duration-300 translate-x-full opacity-0 pointer-events-none max-w-sm w-full">
+        <div id="toast-content" class="bg-barber-card border-l-4 border-barber-gold text-white px-4 py-3 rounded-lg shadow-2xl flex items-center gap-3">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-barber-gold text-lg"></i>
+            <div class="flex-1 text-sm font-medium" id="toast-message">Thông báo</div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="sticky top-0 z-40 bg-barber-dark/95 backdrop-blur-md border-b border-barber-border">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-barber-gold to-barber-goldDark flex items-center justify-center text-black shadow-lg shadow-barber-gold/20">
+                    <i class="fa-solid fa-scissors text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wider text-white uppercase leading-none">
+                        QUỐC ANH <span class="text-barber-gold">BARBER</span>
+                    </h1>
+                    <div class="flex items-center gap-3 text-xs text-gray-400 mt-1">
+                        <span><i class="fa-regular fa-clock text-barber-gold mr-1"></i>09:00 - 21:00</span>
+                        <span class="hidden sm:inline"><i class="fa-solid fa-location-dot text-barber-gold mr-1"></i>Hải Phòng</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="flex items-center gap-2.5">
+                <button type="button" id="open-bookings-btn" class="relative inline-flex items-center gap-2 bg-barber-card hover:bg-barber-border border border-barber-border text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-all active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-calendar-check text-barber-gold"></i>
+                    <span>Lịch đã đặt</span>
+                    <span id="booking-badge" class="bg-barber-gold text-black text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+        
+        <!-- Trending Hairstyles Quick-Select Tags -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="font-display text-lg uppercase tracking-wide text-barber-gold flex items-center gap-2">
+                        <i class="fa-solid fa-fire"></i> Mẫu tóc thịnh hành
+                    </h2>
+                    <p class="text-xs text-gray-400">Chạm vào kiểu tóc yêu thích để tự động điền vào ghi chú cho thợ</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="trending-styles-container">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- Main Booking Grid: Left (Steps 1-4) & Right (Sticky Summary) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left Column: Booking Steps -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <!-- STEP 1: SELECT SERVICES -->
+                <div class="bg-barber-dark border border-barber-border rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-barber-gold text-black font-display font-bold flex items-center justify-center text-base">1</span>
+                            <div>
+                                <h3 class="font-display text-lg uppercase tracking-wide text-white">Chọn Dịch Vụ</h3>
+                                <p class="text-xs text-gray-400">Có thể chọn nhiều dịch vụ cùng lúc</p>
+                            </div>
+                        </div>
+                        <span id="selected-services-count" class="text-xs font-medium text-barber-gold bg-barber-gold/10 px-2.5 py-1 rounded-lg border border-barber-gold/20">
+                            Đã chọn: 1
+                        </span>
+                    </div>
+
+                    <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- STEP 2: SELECT BARBER -->
+                <div class="bg-barber-dark border border-barber-border rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-barber-gold text-black font-display font-bold flex items-center justify-center text-base">2</span>
+                            <div>
+                                <h3 class="font-display text-lg uppercase tracking-wide text-white">Chọn Barber (Thợ Cắt)</h3>
+                                <p class="text-xs text-gray-400">Chọn trực tiếp thợ cắt hoặc để tiệm sắp xếp</p>
+                            </div>
+                        </div>
+                        <span id="active-barber-pill" class="text-xs font-semibold text-barber-gold bg-barber-gold/10 px-2.5 py-1 rounded-lg border border-barber-gold/30">
+                            1. Khắc Dự
+                        </span>
+                    </div>
+
+                    <div id="barbers-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- STEP 3: SELECT DATE & TIME -->
+                <div class="bg-barber-dark border border-barber-border rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-8 h-8 rounded-lg bg-barber-gold text-black font-display font-bold flex items-center justify-center text-base">3</span>
+                        <div>
+                            <h3 class="font-display text-lg uppercase tracking-wide text-white">Chọn Ngày & Khung Giờ</h3>
+                            <p class="text-xs text-gray-400">Khung giờ cập nhật theo thợ đã chọn</p>
+                        </div>
+                    </div>
+
+                    <!-- Date Picker Strip -->
+                    <div class="mb-5">
+                        <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider mb-2">Chọn ngày</label>
+                        <div id="dates-container" class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Time Slots Grid -->
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label class="block text-xs font-medium text-gray-400 uppercase tracking-wider">Chọn giờ cắt</label>
+                            <div class="flex items-center gap-3 text-xs text-gray-400">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-barber-card border border-barber-border inline-block"></span> Trống</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-barber-gold inline-block"></span> Đang chọn</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-950/60 border border-red-900/50 inline-block"></span> Đã kín</span>
+                            </div>
+                        </div>
+                        <div id="timeslots-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: CUSTOMER INFO -->
+                <div class="bg-barber-dark border border-barber-border rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="w-8 h-8 rounded-lg bg-barber-gold text-black font-display font-bold flex items-center justify-center text-base">4</span>
+                        <div>
+                            <h3 class="font-display text-lg uppercase tracking-wide text-white">Thông Tin Khách Hàng</h3>
+                            <p class="text-xs text-gray-400">Điền thông tin để tiệm giữ ghế đúng giờ cho bạn</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="customer-name" class="block text-xs font-medium text-gray-300 mb-1.5">Tên khách hàng <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                                <input type="text" id="customer-name" placeholder="Ví dụ: Phạm Quốc Anh" 
+                                    class="w-full bg-barber-card border border-barber-border focus:border-barber-gold focus:ring-1 focus:ring-barber-gold rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="customer-phone" class="block text-xs font-medium text-gray-300 mb-1.5">Số điện thoại <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <i class="fa-solid fa-phone absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                                <input type="tel" id="customer-phone" placeholder="Ví dụ: 0867282198" 
+                                    class="w-full bg-barber-card border border-barber-border focus:border-barber-gold focus:ring-1 focus:ring-barber-gold rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="customer-notes" class="block text-xs font-medium text-gray-300 mb-1.5">Ghi chú kiểu tóc / Yêu cầu riêng</label>
+                        <textarea id="customer-notes" rows="2" placeholder="Ví dụ: Buzzcut kẻ vạch, fade thấp hai bên, giữ độ dài phần mái..." 
+                            class="w-full bg-barber-card border border-barber-border focus:border-barber-gold focus:ring-1 focus:ring-barber-gold rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition-all"></textarea>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Live Booking Summary -->
+            <div class="lg:col-span-4 lg:sticky lg:top-24">
+                <div class="bg-barber-dark border border-barber-gold/40 rounded-2xl p-5 sm:p-6 shadow-2xl">
+                    <div class="flex items-center justify-between border-b border-barber-border pb-4 mb-4">
+                        <h3 class="font-display text-lg uppercase tracking-wider text-barber-gold flex items-center gap-2">
+                            <i class="fa-solid fa-receipt"></i> Tóm Tắt Lịch Hẹn
+                        </h3>
+                        <span class="text-xs bg-barber-card text-gray-300 px-2.5 py-1 rounded-md border border-barber-border">Phiếu hẹn</span>
+                    </div>
+
+                    <!-- Selected Barber Preview -->
+                    <div class="flex items-center justify-between py-2.5 border-b border-barber-border/60 text-sm">
+                        <span class="text-gray-400">Barber phụ trách:</span>
+                        <span id="summary-barber" class="font-semibold text-white">1. Khắc Dự</span>
+                    </div>
+
+                    <!-- Selected Date & Time Preview -->
+                    <div class="flex items-center justify-between py-2.5 border-b border-barber-border/60 text-sm">
+                        <span class="text-gray-400">Thời gian hẹn:</span>
+                        <span id="summary-datetime" class="font-semibold text-barber-gold">Chưa chọn giờ</span>
+                    </div>
+
+                    <!-- Selected Services List -->
+                    <div class="py-3 border-b border-barber-border/60">
+                        <span class="text-xs uppercase tracking-wider text-gray-400 block mb-2">Dịch vụ đã chọn:</span>
+                        <div id="summary-services-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                            <p class="text-sm text-gray-500 italic">Vui lòng chọn ít nhất 1 dịch vụ...</p>
+                        </div>
+                    </div>
+
+                    <!-- Duration -->
+                    <div class="pt-4">
+                        <div class="flex items-center justify-between text-base">
+                            <span class="font-medium text-gray-200">Thời gian dự kiến:</span>
+                            <span id="summary-duration" class="font-display text-xl font-bold text-barber-gold">30 phút</span>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Button -->
+                    <button type="button" id="confirm-booking-btn" class="w-full mt-6 bg-gradient-to-r from-barber-gold to-barber-goldLight hover:from-barber-goldLight hover:to-barber-gold text-black font-display font-bold uppercase tracking-wider py-3.5 px-6 rounded-xl shadow-lg shadow-barber-gold/20 transition-all transform active:scale-[0.98] flex items-center justify-center gap-2 text-base cursor-pointer">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span>Xác Nhận Đặt Lịch</span>
+                    </button>
+                    <p class="text-[11px] text-center text-gray-500 mt-3">
+                        <i class="fa-solid fa-shield-halved text-barber-gold/70 mr-1"></i>Miễn phí hủy hoặc đổi lịch trước 30 phút
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-barber-border bg-barber-dark mt-12 py-6 text-center text-xs text-gray-500">
+        <p class="font-display text-sm text-gray-300 tracking-wider uppercase mb-1">QUỐC ANH BARBER SHOP</p>
+        <p>Đẳng cấp phái mạnh • Hotline: 0867.282.198 • Mở cửa: 09:00 - 21:00 hàng ngày</p>
+    </footer>
+
+    <!-- MODAL 1: DIGITAL TICKET RECEIPT -->
+    <div id="ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-barber-dark border border-barber-gold/50 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl transform transition-all">
+            <div class="bg-gradient-to-r from-barber-gold to-barber-goldDark p-5 text-black text-center relative">
+                <button type="button" id="close-ticket-x" class="absolute right-4 top-4 w-8 h-8 rounded-full bg-black/15 hover:bg-black/25 flex items-center justify-center text-black transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="w-12 h-12 rounded-full bg-black text-barber-gold flex items-center justify-center mx-auto mb-2 shadow-md">
+                    <i class="fa-solid fa-check text-xl"></i>
+                </div>
+                <h3 class="font-display text-xl font-bold uppercase tracking-wider">Đặt Lịch Thành Công!</h3>
+                <p class="text-xs font-medium opacity-90">Vui lòng đưa mã phiếu này cho lễ tân khi đến tiệm</p>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="flex items-center justify-between bg-barber-card border border-barber-border rounded-xl p-3">
+                    <div>
+                        <span class="text-[11px] uppercase text-gray-400 block">Mã đặt lịch</span>
+                        <span id="ticket-code" class="font-display text-lg font-bold text-barber-gold tracking-widest">QA-8892</span>
+                    </div>
+                    <button type="button" id="copy-ticket-btn" class="bg-barber-dark hover:bg-barber-border border border-barber-border text-gray-200 px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer">
+                        <i class="fa-regular fa-copy text-barber-gold"></i> Sao chép
+                    </button>
+                </div>
+
+                <div class="border-t-2 border-dashed border-barber-border my-2 ticket-cutout"></div>
+
+                <div class="space-y-2.5 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Khách hàng:</span>
+                        <span id="ticket-name" class="font-semibold text-white"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Số điện thoại:</span>
+                        <span id="ticket-phone" class="font-medium text-gray-200"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Barber:</span>
+                        <span id="ticket-barber" class="font-semibold text-barber-gold"></span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-400">Thời gian:</span>
+                        <span id="ticket-datetime" class="font-semibold text-white"></span>
+                    </div>
+                    <div class="pt-2 border-t border-barber-border">
+                        <span class="text-gray-400 text-xs block mb-1">Dịch vụ:</span>
+                        <p id="ticket-services" class="text-gray-200 text-xs leading-relaxed"></p>
+                    </div>
+                    <div id="ticket-notes-row" class="pt-1 hidden">
+                        <span class="text-gray-400 text-xs block mb-0.5">Ghi chú kiểu tóc:</span>
+                        <p id="ticket-notes" class="text-barber-gold/90 text-xs italic"></p>
+                    </div>
+                </div>
+
+                <div class="bg-barber-card rounded-xl p-3.5 flex items-center justify-between border border-barber-border">
+                    <span class="text-sm text-gray-300">Thời gian phục vụ dự kiến:</span>
+                    <span id="ticket-duration" class="font-display text-lg font-bold text-barber-gold"></span>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" id="ticket-view-history-btn" class="flex-1 bg-barber-card hover:bg-barber-border border border-barber-border text-white py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer">
+                        Xem lịch đã đặt
+                    </button>
+                    <button type="button" id="ticket-done-btn" class="flex-1 bg-barber-gold hover:bg-barber-goldLight text-black font-bold py-2.5 rounded-xl text-sm transition-colors cursor-pointer">
+                        Hoàn tất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: BOOKED APPOINTMENTS MANAGER -->
+    <div id="bookings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-barber-dark border border-barber-border rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="p-5 border-b border-barber-border flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-calendar-check text-barber-gold text-xl"></i>
+                    <h3 class="font-display text-xl uppercase tracking-wide text-white">Lịch Hẹn Đã Đặt</h3>
+                </div>
+                <button type="button" id="close-bookings-x" class="w-8 h-8 rounded-lg bg-barber-card hover:bg-barber-border text-gray-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="booked-list-container" class="p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="p-4 border-t border-barber-border bg-barber-card/50 flex justify-between items-center text-xs text-gray-400 rounded-b-2xl">
+                <span>Dữ liệu lưu tự động trên trình duyệt của bạn</span>
+                <button type="button" id="close-bookings-btn" class="bg-barber-gold text-black font-bold px-4 py-2 rounded-lg hover:bg-barber-goldLight transition-colors cursor-pointer">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. DATA DEFINITIONS (NO MASSAGE, NO PRICES) ---
+        const SERVICES = [
+            { id: 'cut', name: 'Cắt tóc tạo kiểu', duration: 30, icon: 'fa-scissors', desc: 'Tư vấn kiểu tóc, cắt & vuốt sáp tạo kiểu' },
+            { id: 'perm', name: 'Uốn tóc Layer / Con sâu', duration: 90, icon: 'fa-wand-magic-sparkles', desc: 'Thuốc uốn cao cấp giữ nếp phồng tự nhiên' },
+            { id: 'dye', name: 'Nhuộm màu thời trang', duration: 90, icon: 'fa-fill-drip', desc: 'Lên màu chuẩn sắc, dưỡng bóng mềm mượt' },
+            { id: 'shave', name: 'Cạo mặt & Khăn nóng', duration: 15, icon: 'fa-spray-can-sparkles', desc: 'Ủ khăn nóng thư giãn, cạo râu êm ái' },
+            { id: 'tattoo', name: 'Kẻ vạch / Tattoo tóc', duration: 15, icon: 'fa-bolt', desc: 'Tạo điểm nhấn cá tính sắc nét' }
+        ];
+
+        const BARBERS = [
+            { id: 'khacdu', number: '1', name: '1. Khắc Dự', shortName: 'Khắc Dự', role: 'Senior Barber', specialty: 'Chuyên Skin Fade, Buzzcut, Undercut', badge: 'Thợ 1' },
+            { id: 'quocanh', number: '2', name: '2. Quốc Anh', shortName: 'Quốc Anh', role: 'Master Barber', specialty: 'Chuyên Layer, Side Part, Kẻ vạch', badge: 'Thợ 2' },
+            { id: 'auto', number: '★', name: 'Tiệm sắp xếp', shortName: 'Tiệm sắp xếp', role: 'Linh hoạt khung giờ', specialty: 'Sắp xếp Khắc Dự hoặc Quốc Anh trống lịch', badge: 'Nhanh nhất' }
+        ];
+
+        const TRENDING_STYLES = [
+            { name: 'Buzzcut kẻ vạch', tag: 'Cá tính • Gọn gàng', note: 'Kiểu Buzzcut đầu đinh gọn gàng kết hợp kẻ vạch sắc nét' },
+            { name: 'Side Part', tag: 'Lịch lãm • Chuẩn men', note: 'Kiểu Side Part 7/3 rủ tự nhiên, fade nhẹ hai bên' },
+            { name: 'Ivy League', tag: 'Trẻ trung • Năng động', note: 'Kiểu Ivy League vuốt dựng nhẹ phần mái, cắt gọn gáy' },
+            { name: 'Layer', tag: 'Hàn Quốc • Bồng bềnh', note: 'Kiểu Layer tỉa tầng mềm mại, giữ độ phồng tự nhiên' },
+            { name: 'Undercut', tag: 'Mạnh mẽ • Sắc nét', note: 'Kiểu Undercut cạo sát hai bên, vuốt ngược gọn gàng' },
+            { name: 'Tóc mái chéo', tag: 'Thư sinh • Phong cách', note: 'Kiểu tóc mái chéo ôm trán tự nhiên, tỉa gọn hai bên' }
+        ];
+
+        const TIME_SLOTS = [
+            '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+            '13:00', '13:30', '14:00', '14:30', '15:00', '15:30',
+            '16:00', '16:30', '17:00', '17:30', '18:00', '18:30',
+            '19:00', '19:30', '20:00', '20:30'
+        ];
+
+        const STORAGE_KEY = 'quoc_anh_barber_bookings_v2';
+
+        // --- 2. APPLICATION STATE ---
+        const state = {
+            selectedServiceIds: ['cut'],
+            selectedBarberId: 'khacdu',
+            selectedDateIndex: 0,
+            selectedTime: null,
+            dates: [],
+            preBookedSlots: {},
+            userBookings: []
+        };
+
+        // --- 3. INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            generateNext7Days();
+            seedPreBookedSlots();
+            loadBookingsFromStorage();
+            bindStaticEvents();
+            bindDelegatedEvents();
+
+            renderTrendingStyles();
+            renderServices();
+            renderBarbers();
+            renderDates();
+            renderTimeSlots();
+            updateSummary();
+        });
+
+        function generateNext7Days() {
+            const daysOfWeek = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+            const today = new Date();
+            state.dates = [];
+
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(today);
+                d.setDate(today.getDate() + i);
+                const iso = d.toISOString().split('T')[0];
+                const dayLabel = i === 0 ? 'Hôm nay' : (i === 1 ? 'Ngày mai' : daysOfWeek[d.getDay()]);
+                const displayDate = ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')};
+                state.dates.push({ iso, dayLabel, displayDate });
+            }
+        }
+
+        function seedPreBookedSlots() {
+            // Seed realistic busy slots per barber so switching barbers visibly refreshes availability
+            if (state.dates.length > 0) {
+                const d0 = state.dates[0].iso;
+                state.preBookedSlots[`${d0}_khacdu`] = ['10:00', '14:30', '17:30'];
+                state.preBookedSlots[`${d0}_quocanh`] = ['09:30', '15:00', '18:30'];
+                state.preBookedSlots[`${d0}_auto`] = ['17:30'];
+            }
+            if (state.dates.length > 1) {
+                const d1 = state.dates[1].iso;
+                state.preBookedSlots[`${d1}_khacdu`] = ['11:00', '16:00'];
+                state.preBookedSlots[`${d1}_quocanh`] = ['10:30', '19:00'];
+                state.preBookedSlots[`${d1}_auto`] = [];
+            }
+        }
+
+        function loadBookingsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                state.userBookings = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                state.userBookings = [];
+            }
+            updateBookingBadge();
+        }
+
+        function saveBookingsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.userBookings));
+            } catch (e) {
+                console.warn('Storage unavailable', e);
+            }
+            updateBookingBadge();
+        }
+
+        function updateBookingBadge() {
+            const badge = document.getElementById('booking-badge');
+            if (badge) badge.textContent = state.userBookings.length;
+        }
+
+        // --- 4. EVENT DELEGATION & BINDINGS (RELIABLE CLICK/TAP WITHOUT CONFLICTS) ---
+        function bindStaticEvents() {
+            document.getElementById('confirm-booking-btn').addEventListener('click', handleConfirmBooking);
+            document.getElementById('open-bookings-btn').addEventListener('click', openBookingsModal);
+            document.getElementById('close-bookings-x').addEventListener('click', closeBookingsModal);
+            document.getElementById('close-bookings-btn').addEventListener('click', closeBookingsModal);
+
+            document.getElementById('close-ticket-x').addEventListener('click', closeTicketModal);
+            document.getElementById('ticket-done-btn').addEventListener('click', closeTicketModal);
+            document.getElementById('ticket-view-history-btn').addEventListener('click', () => {
+                closeTicketModal();
+                openBookingsModal();
+            });
+            document.getElementById('copy-ticket-btn').addEventListener('click', copyTicketCode);
+        }
+
+        function bindDelegatedEvents() {
+            // Trending styles delegation
+            document.getElementById('trending-styles-container').addEventListener('click', (e) => {
+                const card = e.target.closest('[data-style-index]');
+                if (!card) return;
+                const idx = Number(card.dataset.styleIndex);
+                applyTrendingStyle(idx);
+            });
+
+            // Services delegation
+            document.getElementById('services-grid').addEventListener('click', (e) => {
+                const card = e.target.closest('[data-service-id]');
+                if (!card) return;
+                toggleService(card.dataset.serviceId);
+            });
+
+            // Barbers delegation - ensures clicking anywhere inside the barber card reliably selects it
+            document.getElementById('barbers-grid').addEventListener('click', (e) => {
+                const card = e.target.closest('[data-barber-id]');
+                if (!card) return;
+                selectBarber(card.dataset.barberId);
+            });
+
+            // Dates delegation
+            document.getElementById('dates-container').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-date-index]');
+                if (!btn) return;
+                selectDate(Number(btn.dataset.dateIndex));
+            });
+
+            // Time slots delegation
+            document.getElementById('timeslots-grid').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-time-slot]');
+                if (!btn || btn.disabled) return;
+                selectTime(btn.dataset.timeSlot);
+            });
+
+            // Booked history cancel delegation
+            document.getElementById('booked-list-container').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-cancel-index]');
+                if (!btn) return;
+                cancelBooking(Number(btn.dataset.cancelIndex));
+            });
+        }
+
+        // --- 5. RENDER FUNCTIONS ---
+        function renderTrendingStyles() {
+            const container = document.getElementById('trending-styles-container');
+            container.innerHTML = TRENDING_STYLES.map((style, idx) => `
+                <button type="button" data-style-index="${idx}"
+                    class="text-left bg-barber-dark hover:bg-barber-card border border-barber-border hover:border-barber-gold/70 rounded-xl p-3 transition-all group active:scale-[0.98] cursor-pointer">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-display text-sm font-semibold text-white group-hover:text-barber-gold transition-colors truncate">${style.name}</span>
+                        <i class="fa-solid fa-plus text-[10px] text-gray-500 group-hover:text-barber-gold shrink-0 ml-1"></i>
+                    </div>
+                    <span class="text-[11px] text-gray-400 block truncate">${style.tag}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderServices() {
+            const container = document.getElementById('services-grid');
+            container.innerHTML = SERVICES.map(srv => {
+                const isSelected = state.selectedServiceIds.includes(srv.id);
+                return `
+                    <div data-service-id="${srv.id}" role="button" tabindex="0"
+                        class="select-none cursor-pointer rounded-xl p-4 border transition-all flex flex-col justify-between ${
+                            isSelected 
+                            ? 'bg-barber-card border-barber-gold shadow-md shadow-barber-gold/10' 
+                            : 'bg-barber-card/40 border-barber-border hover:border-gray-600'
+                        }">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-lg flex items-center justify-center ${isSelected ? 'bg-barber-gold text-black' : 'bg-barber-dark text-barber-gold border border-barber-border'}">
+                                    <i class="fa-solid ${srv.icon} text-sm"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-sm text-white">${srv.name}</h4>
+                                    <span class="text-[11px] text-gray-400"><i class="fa-regular fa-clock mr-1"></i>${srv.duration} phút</span>
+                                </div>
+                            </div>
+                            <div class="w-5 h-5 rounded-md flex items-center justify-center border ${isSelected ? 'bg-barber-gold border-barber-gold text-black' : 'border-gray-600'}">
+                                ${isSelected ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 mb-3 line-clamp-1">${srv.desc}</p>
+                        <div class="flex items-center justify-between pt-2 border-t border-barber-border/60">
+                            <span class="text-xs text-gray-400">Thời lượng: <strong class="text-gray-200">${srv.duration}p</strong></span>
+                            <span class="text-[11px] font-medium ${isSelected ? 'text-barber-gold' : 'text-gray-500'}">
+                                ${isSelected ? 'Đã chọn' : 'Nhấn để chọn'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('selected-services-count').textContent = Đã chọn: ${state.selectedServiceIds.length};
+        }
+
+        function renderBarbers() {
+            const container = document.getElementById('barbers-grid');
+            container.innerHTML = BARBERS.map(barber => {
+                const isSelected = state.selectedBarberId === barber.id;
+                return `
+                    <button type="button" data-barber-id="${barber.id}" aria-pressed="${isSelected}"
+                        class="text-left w-full select-none cursor-pointer rounded-xl p-4 border transition-all relative focus:outline-none ${
+                            isSelected 
+                            ? 'bg-barber-card border-barber-gold ring-1 ring-barber-gold shadow-lg shadow-barber-gold/15' 
+                            : 'bg-barber-card/40 border-barber-border hover:border-gray-500'
+                        }">
+                        <span class="absolute top-3 right-3 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full pointer-events-none ${
+                            isSelected ? 'bg-barber-gold text-black' : 'bg-barber-dark text-gray-400 border border-barber-border'
+                        }">${barber.badge}</span>
+
+                        <div class="flex items-center gap-3 mb-2.5 pointer-events-none">
+                            <div class="w-11 h-11 rounded-full flex items-center justify-center font-display font-bold text-base shrink-0 ${
+                                isSelected ? 'bg-barber-gold text-black' : 'bg-barber-dark text-barber-gold border border-barber-border'
+                            }">
+                                ${barber.number}
+                            </div>
+                            <div class="min-w-0 pr-12">
+                                <h4 class="font-semibold text-sm text-white truncate">${barber.name}</h4>
+                                <p class="text-[11px] text-barber-gold truncate">${barber.role}</p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-gray-400 mb-3 line-clamp-2 pointer-events-none">${barber.specialty}</p>
+
+                        <div class="flex items-center justify-between text-xs pt-2 border-t border-barber-border/60 pointer-events-none">
+                            <span class="text-gray-400 flex items-center gap-1">
+                                <i class="fa-solid fa-scissors text-barber-gold"></i> Sẵn sàng
+                            </span>
+                            <span class="font-semibold ${isSelected ? 'text-barber-gold' : 'text-gray-500'}">
+                                ${isSelected ? '<i class="fa-solid fa-circle-check mr-1"></i>Đang chọn' : 'Chọn thợ'}
+                            </span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            const activeBarber = BARBERS.find(b => b.id === state.selectedBarberId);
+            const pill = document.getElementById('active-barber-pill');
+            if (pill && activeBarber) {
+                pill.textContent = activeBarber.name;
+            }
+        }
+
+        function renderDates() {
+            const container = document.getElementById('dates-container');
+            container.innerHTML = state.dates.map((d, idx) => {
+                const isSelected = state.selectedDateIndex === idx;
+                return `
+                    <button type="button" data-date-index="${idx}"
+                        class="py-2.5 px-2 rounded-xl border text-center transition-all cursor-pointer ${
+                            isSelected 
+                            ? 'bg-barber-gold border-barber-gold text-black font-bold shadow-md shadow-barber-gold/20' 
+                            : 'bg-barber-card/60 border-barber-border text-gray-300 hover:border-gray-500'
+                        }">
+                        <span class="block text-[11px] ${isSelected ? 'text-black/80 font-semibold' : 'text-gray-400'}">${d.dayLabel}</span>
+                        <span class="block font-display text-sm mt-0.5">${d.displayDate}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function getBookedSlotsForCurrentSelection() {
+            const dateObj = state.dates[state.selectedDateIndex];
+            if (!dateObj) return [];
+            const key = ${dateObj.iso}_${state.selectedBarberId};
+            const seeded = state.preBookedSlots[key] || [];
+
+            const userBookedForDay = state.userBookings
+                .filter(b => b.dateIso === dateObj.iso && (b.barberId === state.selectedBarberId || state.selectedBarberId === 'auto'))
+                .map(b => b.time);
+
+            return [...new Set([...seeded, ...userBookedForDay])];
+        }
+
+        function renderTimeSlots() {
+            const container = document.getElementById('timeslots-grid');
+            const bookedSlots = getBookedSlotsForCurrentSelection();
+
+            container.innerHTML = TIME_SLOTS.map(slot => {
+                const isBooked = bookedSlots.includes(slot);
+                const isSelected = state.selectedTime === slot && !isBooked;
+
+                if (isBooked) {
+                    return `
+                        <button type="button" disabled
+                            class="py-2.5 px-2 rounded-xl border border-red-900/40 bg-red-950/30 text-red-400/60 text-xs font-medium cursor-not-allowed line-through">
+                            ${slot}
+                        </button>
+                    `;
+                }
+
+                return `
+                    <button type="button" data-time-slot="${slot}"
+                        class="py-2.5 px-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                            isSelected 
+                            ? 'bg-barber-gold border-barber-gold text-black shadow-md shadow-barber-gold/20 scale-[1.02]' 
+                            : 'bg-barber-card border-barber-border text-gray-200 hover:border-barber-gold/70 hover:text-barber-gold'
+                        }">
+                        ${slot}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function updateSummary() {
+            const barber = BARBERS.find(b => b.id === state.selectedBarberId);
+            document.getElementById('summary-barber').textContent = barber ? barber.name : 'Chưa chọn';
+
+            const dateObj = state.dates[state.selectedDateIndex];
+            const datetimeEl = document.getElementById('summary-datetime');
+            if (state.selectedTime && dateObj) {
+                datetimeEl.textContent = ${state.selectedTime} • ${dateObj.dayLabel} (${dateObj.displayDate});
+            } else if (dateObj) {
+                datetimeEl.textContent = ${dateObj.dayLabel} (${dateObj.displayDate}) - Chưa chọn giờ;
+            }
+
+            const listEl = document.getElementById('summary-services-list');
+            const selectedServices = SERVICES.filter(s => state.selectedServiceIds.includes(s.id));
+
+            if (selectedServices.length === 0) {
+                listEl.innerHTML = '<p class="text-sm text-gray-500 italic">Vui lòng chọn ít nhất 1 dịch vụ...</p>';
+                document.getElementById('summary-duration').textContent = '0 phút';
+            } else {
+                let totalDuration = 0;
+                listEl.innerHTML = selectedServices.map(s => {
+                    totalDuration += s.duration;
+                    return `
+                        <div class="flex items-center justify-between text-sm bg-barber-card/60 px-3 py-2 rounded-lg border border-barber-border/50">
+                            <span class="text-gray-200 truncate pr-2">${s.name}</span>
+                            <span class="text-barber-gold text-xs font-medium whitespace-nowrap">${s.duration} phút</span>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('summary-duration').textContent = ${totalDuration} phút;
+            }
+        }
+
+        // --- 6. INTERACTION HANDLERS ---
+        function applyTrendingStyle(index) {
+            const style = TRENDING_STYLES[index];
+            if (!style) return;
+            const notesInput = document.getElementById('customer-notes');
+            notesInput.value = style.note;
+            notesInput.focus();
+            showToast(Đã chọn mẫu tóc: ${style.name}, 'info');
+        }
+
+        function toggleService(serviceId) {
+            const idx = state.selectedServiceIds.indexOf(serviceId);
+            if (idx > -1) {
+                state.selectedServiceIds.splice(idx, 1);
+            } else {
+                state.selectedServiceIds.push(serviceId);
+            }
+            renderServices();
+            updateSummary();
+        }
+
+        function selectBarber(barberId) {
+            if (!barberId) return;
+            state.selectedBarberId = barberId;
+
+            // Clear selected time if that time slot is already booked for the newly chosen barber
+            const bookedSlots = getBookedSlotsForCurrentSelection();
+            if (state.selectedTime && bookedSlots.includes(state.selectedTime)) {
+                state.selectedTime = null;
+                showToast('Khung giờ trước đó đã kín với thợ này, vui lòng chọn giờ khác', 'info');
+            }
+
+            renderBarbers();
+            renderTimeSlots();
+            updateSummary();
+        }
+
+        function selectDate(dateIndex) {
+            state.selectedDateIndex = dateIndex;
+            state.selectedTime = null;
+            renderDates();
+            renderTimeSlots();
+            updateSummary();
+        }
+
+        function selectTime(timeSlot) {
+            state.selectedTime = timeSlot;
+            renderTimeSlots();
+            updateSummary();
+        }
+
+        // --- 7. BOOKING SUBMISSION & TICKET ---
+        function handleConfirmBooking() {
+            const name = document.getElementById('customer-name').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            const notes = document.getElementById('customer-notes').value.trim();
+
+            if (state.selectedServiceIds.length === 0) {
+                showToast('Vui lòng chọn ít nhất 1 dịch vụ cắt tóc!', 'error');
+                return;
+            }
+            if (!state.selectedBarberId) {
+                showToast('Vui lòng chọn thợ cắt tóc!', 'error');
+                return;
+            }
+            if (!state.selectedTime) {
+                showToast('Vui lòng chọn khung giờ hẹn!', 'error');
+                return;
+            }
+            if (!name) {
+                showToast('Vui lòng nhập tên của bạn!', 'error');
+                document.getElementById('customer-name').focus();
+                return;
+            }
+            if (!phone || phone.length < 9) {
+                showToast('Vui lòng nhập số điện thoại hợp lệ!', 'error');
+                document.getElementById('customer-phone').focus();
+                return;
+            }
+
+            const barber = BARBERS.find(b => b.id === state.selectedBarberId);
+            const dateObj = state.dates[state.selectedDateIndex];
+            const selectedServices = SERVICES.filter(s => state.selectedServiceIds.includes(s.id));
+            const totalDuration = selectedServices.reduce((sum, s) => sum + s.duration, 0);
+
+            const bookingCode = 'QA-' + Math.floor(1000 + Math.random() * 9000);
+
+            const newBooking = {
+                code: bookingCode,
+                customerName: name,
+                customerPhone: phone,
+                notes: notes,
+                barberId: barber.id,
+                barberName: barber.name,
+                dateIso: dateObj.iso,
+                dateDisplay: ${dateObj.dayLabel} (${dateObj.displayDate}),
+                time: state.selectedTime,
+                services: selectedServices.map(s => s.name),
+                totalDuration: totalDuration,
+                createdAt: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            state.userBookings.unshift(newBooking);
+            saveBookingsToStorage();
+
+            state.selectedTime = null;
+            renderTimeSlots();
+            updateSummary();
+
+            openTicketModal(newBooking);
+            showToast('Đặt lịch thành công! Hẹn gặp bạn tại Quốc Anh Barber', 'success');
+        }
+
+        function openTicketModal(booking) {
+            document.getElementById('ticket-code').textContent = booking.code;
+            document.getElementById('ticket-name').textContent = booking.customerName;
+            document.getElementById('ticket-phone').textContent = booking.customerPhone;
+            document.getElementById('ticket-barber').textContent = booking.barberName;
+            document.getElementById('ticket-datetime').textContent = ${booking.time} - ${booking.dateDisplay};
+            document.getElementById('ticket-services').textContent = booking.services.join(', ');
+            document.getElementById('ticket-duration').textContent = ${booking.totalDuration} phút;
+
+            const notesRow = document.getElementById('ticket-notes-row');
+            if (booking.notes) {
+                notesRow.classList.remove('hidden');
+                document.getElementById('ticket-notes').textContent = "${booking.notes}";
+            } else {
+                notesRow.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('ticket-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTicketModal() {
+            const modal = document.getElementById('ticket-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyTicketCode() {
+            const code = document.getElementById('ticket-code').textContent;
+            const tempInput = document.createElement('input');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(Đã sao chép mã đặt lịch: ${code}, 'success');
+        }
+
+        // --- 8. BOOKINGS HISTORY MANAGER ---
+        function openBookingsModal() {
+            renderBookedList();
+            const modal = document.getElementById('bookings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBookingsModal() {
+            const modal = document.getElementById('bookings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderBookedList() {
+            const container = document.getElementById('booked-list-container');
+            if (state.userBookings.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10">
+                        <div class="w-16 h-16 rounded-full bg-barber-card border border-barber-border flex items-center justify-center mx-auto mb-3 text-gray-500 text-2xl">
+                            <i class="fa-regular fa-calendar-xmark"></i>
+                        </div>
+                        <p class="text-gray-300 font-medium">Bạn chưa có lịch hẹn nào</p>
+                        <p class="text-xs text-gray-500 mt-1">Hãy chọn dịch vụ và khung giờ phù hợp để đặt lịch ngay nhé!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.userBookings.map((b, idx) => `
+                <div class="bg-barber-card border border-barber-border rounded-xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-barber-border/70 pb-2.5">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-barber-gold text-black font-display font-bold text-xs px-2.5 py-1 rounded-md tracking-wider">${b.code}</span>
+                            <span class="text-xs font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-800/50 px-2 py-0.5 rounded-full">
+                                <i class="fa-solid fa-circle-check mr-1"></i>Đã xác nhận
+                            </span>
+                        </div>
+                        <span class="text-xs font-medium text-barber-gold"><i class="fa-regular fa-clock mr-1"></i>${b.totalDuration} phút</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <span class="text-gray-400">Khách hàng:</span>
+                            <span class="text-white font-semibold ml-1">${b.customerName} (${b.customerPhone})</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400">Barber:</span>
+                            <span class="text-barber-gold font-semibold ml-1">${b.barberName}</span>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <span class="text-gray-400">Thời gian hẹn:</span>
+                            <span class="text-white font-semibold ml-1">${b.time} • ${b.dateDisplay}</span>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <span class="text-gray-400">Dịch vụ:</span>
+                            <span class="text-gray-200 ml-1">${b.services.join(', ')}</span>
+                        </div>
+                        ${b.notes ? `
+                        <div class="sm:col-span-2 bg-barber-dark/70 p-2 rounded-lg border border-barber-border/50 text-gray-300 italic">
+                            <i class="fa-regular fa-comment-dots text-barber-gold mr-1"></i>${b.notes}
+                        </div>` : ''}
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                        <button type="button" data-cancel-index="${idx}" class="text-xs text-red-400 hover:text-red-300 hover:bg-red-950/40 px-3 py-1.5 rounded-lg border border-red-900/40 transition-colors flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-trash-can"></i> Hủy lịch hẹn này
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function cancelBooking(index) {
+            const removed = state.userBookings.splice(index, 1)[0];
+            if (!removed) return;
+            saveBookingsToStorage();
+            renderBookedList();
+            renderTimeSlots();
+            showToast(Đã hủy lịch hẹn ${removed.code} (${removed.time}), 'info');
+        }
+
+        // --- 9. CUSTOM TOAST NOTIFICATION ---
+        let toastTimeout;
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const content = document.getElementById('toast-content');
+            const icon = document.getElementById('toast-icon');
+            const msgEl = document.getElementById('toast-message');
+
+            msgEl.textContent = message;
+
+            if (type === 'error') {
+                content.className = 'bg-barber-card border-l-4 border-red-500 text-white px-4 py-3 rounded-lg shadow-2xl flex items-center gap-3';
+                icon.className = 'fa-solid fa-circle-exclamation text-red-500 text-lg';
+            } else if (type === 'success') {
+                content.className = 'bg-barber-card border-l-4 border-emerald-500 text-white px-4 py-3 rounded-lg shadow-2xl flex items-center gap-3';
+                icon.className = 'fa-solid fa-circle-check text-emerald-500 text-lg';
+            } else {
+                content.className = 'bg-barber-card border-l-4 border-barber-gold text-white px-4 py-3 rounded-lg shadow-2xl flex items-center gap-3';
+                icon.className = 'fa-solid fa-circle-info text-barber-gold text-lg';
+            }
+
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
+
+
+
