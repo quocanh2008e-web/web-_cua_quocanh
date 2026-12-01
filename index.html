@@ -792,7 +792,34 @@
   <script>
     // DÁN LINK WEB APP GOOGLE APPS SCRIPT CỦA BẠN VÀO ĐÂY (để trống nếu chưa tạo)
     const GOOGLE_SHEET_URL = "";
+const TELEGRAM_BOT_TOKEN = "9294406400:AAES4D8dbkiZQp-p0eZXOuaGUheatgbzN6Q";
+    const TELEGRAM_CHAT_ID ="6428621907";
+    async function sendTelegramNotification(booking) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+  const text =
+    `✂️ *LỊCH HẸN MỚI - QUỐC ANH BARBER*\n` +
+    `• Mã phiếu: *${booking.id}*\n` +
+    `• Khách hàng: ${booking.name}\n` +
+    `• SĐT: ${booking.phone}\n` +
+    `• Thợ cắt: ${booking.barber}\n` +
+    `• Thời gian: *${booking.time}* (${booking.date.split("-").reverse().join("/")})\n` +
+    `• Dịch vụ: ${booking.services}\n` +
+    `• Ghi chú: ${booking.note}`;
 
+  try {
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: text,
+        parse_mode: "Markdown"
+      })
+    });
+  } catch (err) {
+    console.error("Lỗi gửi Telegram:", err);
+  }
+}
     const SERVICES = [
       { id: "cut", name: "Cắt tóc tạo kiểu", duration: 30 },
       { id: "shave", name: "Cạo mặt & Cạo râu", duration: 15 },
@@ -1038,7 +1065,10 @@
         btn.disabled = true;
         btn.textContent = "Đang xử lý...";
 
-        await sendToGoogleSheet(newBooking);
+        await Promise.all([
+  sendToGoogleSheet(newBooking),
+  sendTelegramNotification(newBooking)
+]);
 
         state.bookings.unshift(newBooking);
         localStorage.setItem("qa_barber_bookings", JSON.stringify(state.bookings));
