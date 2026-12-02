@@ -627,11 +627,42 @@
       cursor: pointer;
       font-size: 12px;
     }
+  .barber-avatar-wrap {
+  width: 130px;
+  height: 130px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  padding: 4px;
+  background: linear-gradient(135deg, #e63946, #ffffff, #1d3557);
+  animation: floatAvatar 3s ease-in-out infinite;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.barber-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.barber-avatar-wrap:hover .barber-avatar {
+  transform: scale(1.06);
+}
+
+@keyframes floatAvatar {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
   </style>
 </head>
 <body>
 
   <!-- Thanh chữ chạy liên tục -->
+  <div class="barber-avatar-wrap">
+  <img src="quocanh.jpg.jpg" alt="Quốc Anh Barber" class="barber-avatar">
+</div>
   <div class="marquee-bar">
     <div class="marquee-track">
       <span>★ QUỐC ANH BARBER • ĐẶT LỊCH NHANH - KHÔNG PHẢI CHỜ ĐỢI • HOTLINE: 0867.282.198 ★</span>
