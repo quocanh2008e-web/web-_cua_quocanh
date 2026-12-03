@@ -655,12 +655,32 @@
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-6px); }
 }
+    /* Dấu ? màu hồng nhấp nháy cho ô Tiệm sắp xếp */
+.pink-blink-q {
+  color: #ff4da6;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  animation: pinkBlink 1.1s ease-in-out infinite;
+  text-shadow: 0 0 10px rgba(255, 77, 166, 0.75);
+}
+
+@keyframes pinkBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.92);
+  }
+}
   </style>
 </head>
 <body>
 
   <!-- Thanh chữ chạy liên tục -->
-  <div class="barber-avatar-wrap">
+  <div class="top-avatar-wrap">
   <img src="quocanh.jpg.jpg" alt="Quốc Anh Barber" class="top-avatar">
 </div>
   <div class="marquee-bar">
@@ -861,9 +881,9 @@ const TELEGRAM_BOT_TOKEN = "9294406400:AAES4D8dbkiZQp-p0eZXOuaGUheatgbzN6Q";
     ];
 
     const BARBERS = [
-      { id: "khac-du", name: "1. Khắc Dự", role: "Barber Chuyên Nghiệp", avatarText: "KD", img: "" },
-      { id: "quoc-anh", name: "2. Quốc Anh", role: "Chủ Tiệm • Stylist", avatarText: "QA", img: "quocanh.jpg" },
-      { id: "any", name: "Tiệm sắp xếp", role: "Ưu tiên thợ trống sớm nhất", avatarText: "★", img: "" }
+      { id: "khac-du", name: "1. Khắc Dự", role: "Barber Chuyên Nghiệp", avatarText: "KD", img: "khacdu.jpg" },
+      { id: "quoc-anh", name: "2. Quốc Anh", role: "Chủ Tiệm • Stylist", avatarText: "QA", img: "anhquoc.jpg" },
+      { id: "any", name: "Tiệm sắp xếp", role: "Ưu tiên thợ trống sớm nhất", avatarText: "?", img: "" }
     ];
 
     const TIME_SLOTS = [
@@ -942,7 +962,7 @@ const TELEGRAM_BOT_TOKEN = "9294406400:AAES4D8dbkiZQp-p0eZXOuaGUheatgbzN6Q";
         const active = state.selectedBarber === b.id;
         const avatarHtml = b.img
           ? `<img src="${b.img}" alt="${b.name}" onerror="this.parentElement.textContent='${b.avatarText}'" />`
-          : b.avatarText;
+          : (b.id === "any" ? `<span class="pink-blink-q">?</span>` : b.avatarText);
         return `
           <div class="barber-card ${active ? "selected" : ""}" data-id="${b.id}">
             <div class="barber-avatar">${avatarHtml}</div>
