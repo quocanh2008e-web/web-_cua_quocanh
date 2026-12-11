@@ -768,25 +768,43 @@
         <button type="button" class="style-tag" data-style="Mái chéo Sài Gòn">Mái chéo Sài Gòn</button>
       </div>
     </div>
-<!-- MINI GAME: VÒNG QUAY + TÀI XỈU NHẬN VOUCHER -->
+<!-- MINI GAME: VÒNG QUAY + BÁT ĐĨA TÀI XỈU THƯ PHÁP (TONE XANH BLUE) -->
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
   .qa-game-box {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 16px;
-    padding: 16px;
+    position: relative;
+    background:
+      radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(37, 99, 235, 0.28) 0%, transparent 50%),
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 2px, transparent 2px, transparent 14px),
+      linear-gradient(145deg, #071936 0%, #0d2b5c 50%, #061329 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 18px;
+    padding: 18px 16px;
     margin-bottom: 18px;
     text-align: center;
+    box-shadow: 0 12px 28px rgba(3, 15, 38, 0.65), inset 0 0 24px rgba(56, 189, 248, 0.12);
+    overflow: hidden;
+  }
+  .qa-game-box::before {
+    content: "❖ ✦ ❖";
+    display: block;
+    color: rgba(125, 211, 252, 0.45);
+    font-size: 12px;
+    letter-spacing: 8px;
+    margin-bottom: 6px;
   }
   .qa-step-badge {
     display: inline-block;
-    background: #d4af37;
-    color: #111;
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #fff;
     font-weight: 700;
     font-size: 12px;
-    padding: 4px 12px;
+    padding: 5px 14px;
     border-radius: 20px;
     margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.45);
+    letter-spacing: 0.4px;
   }
   .qa-wheel-wrap {
     position: relative;
@@ -803,27 +821,28 @@
     height: 0;
     border-left: 12px solid transparent;
     border-right: 12px solid transparent;
-    border-top: 22px solid #ff4d4f;
+    border-top: 22px solid #f43f5e;
     z-index: 5;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.7));
   }
   #qaWheelCanvas {
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    border: 4px solid #d4af37;
-    box-shadow: 0 0 18px rgba(212, 175, 55, 0.25);
+    border: 4px solid #38bdf8;
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
     transition: transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
   }
   .qa-btn {
-    background: linear-gradient(135deg, #d4af37, #b8860b);
-    color: #111;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 10px;
+    background: linear-gradient(135deg, #38bdf8, #1d4ed8);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 10px 24px;
+    border-radius: 12px;
     font-weight: 700;
     font-size: 14px;
     cursor: pointer;
+    box-shadow: 0 4px 14px rgba(29, 78, 216, 0.5);
     transition: 0.2s;
   }
   .qa-btn:disabled {
@@ -831,62 +850,149 @@
     cursor: not-allowed;
   }
   .qa-tx-area {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px dashed rgba(255, 255, 255, 0.15);
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed rgba(125, 211, 252, 0.3);
   }
   .qa-tx-area.locked {
     opacity: 0.45;
     pointer-events: none;
   }
-  .qa-dice-row {
+  .qa-calligraphy-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 34px;
+    font-weight: 700;
+    color: #e0f2fe;
+    text-shadow: 0 2px 10px rgba(56, 189, 248, 0.6);
+    margin: 2px 0 6px;
+    line-height: 1.1;
+  }
+
+  /* BÁT & ĐĨA TÀI XỈU TONE XANH */
+  .qa-plate-wrap {
+    position: relative;
+    width: 210px;
+    height: 210px;
+    margin: 12px auto;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f0f9ff, #bae6fd 65%, #38bdf8 100%);
+    border: 6px solid #0284c7;
+    box-shadow: 0 10px 25px rgba(2, 12, 34, 0.75), inset 0 0 18px rgba(3, 105, 161, 0.35);
     display: flex;
+    align-items: center;
     justify-content: center;
-    gap: 12px;
-    margin: 12px 0;
+  }
+  .qa-plate-inner {
+    width: 156px;
+    height: 156px;
+    border-radius: 50%;
+    border: 2px dashed rgba(2, 132, 199, 0.45);
+    position: relative;
   }
   .qa-die {
-    width: 48px;
-    height: 48px;
+    position: absolute;
+    width: 44px;
+    height: 44px;
     background: #fff;
-    color: #111;
+    color: #0c4a6e;
     border-radius: 10px;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    box-shadow: 0 4px 8px rgba(2, 12, 34, 0.4);
+    border: 1px solid #7dd3fc;
   }
+  #qaDie1 { top: 24px; left: 56px; transform: rotate(-12deg); }
+  #qaDie2 { bottom: 26px; left: 26px; transform: rotate(15deg); }
+  #qaDie3 { bottom: 26px; right: 26px; transform: rotate(-8deg); }
+
+  .qa-bowl {
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 25%, #1e40af, #0f172a 78%, #020617 100%);
+    border: 3px solid #38bdf8;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8), inset 0 0 14px rgba(56, 189, 248, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7dd3fc;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 1px;
+    transition: transform 0.65s ease, opacity 0.55s ease;
+    z-index: 4;
+    cursor: pointer;
+    user-select: none;
+  }
+  .qa-bowl::after {
+    content: "";
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(125, 211, 252, 0.45);
+    position: absolute;
+  }
+  .qa-bowl.shaking {
+    animation: qaBowlShake 0.14s infinite;
+  }
+  .qa-bowl.opened {
+    transform: translate(115px, -115px) rotate(25deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @keyframes qaBowlShake {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-6px, 4px) rotate(-4deg); }
+    50% { transform: translate(6px, -4px) rotate(4deg); }
+    75% { transform: translate(-4px, -5px) rotate(-3deg); }
+    100% { transform: translate(5px, 4px) rotate(3deg); }
+  }
+
+  /* NÚT CHỌN TÀI / XỈU THƯ PHÁP TO ĐẸP */
   .qa-tx-btns {
     display: flex;
     justify-content: center;
-    gap: 12px;
-    margin-top: 10px;
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .qa-btn-xiu, .qa-btn-tai {
+    font-family: 'Dancing Script', cursive;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 10px 34px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s;
   }
   .qa-btn-xiu {
-    background: #2b2b2b;
-    color: #fff;
-    border: 2px solid #d4af37;
-    padding: 10px 22px;
-    border-radius: 10px;
-    font-weight: 700;
-    cursor: pointer;
+    background: linear-gradient(145deg, #0f294a, #1e3a8a);
+    color: #e0f2fe;
+    border: 2px solid #38bdf8;
+    box-shadow: 0 5px 15px rgba(14, 165, 233, 0.3);
   }
   .qa-btn-tai {
-    background: #d4af37;
-    color: #111;
-    border: 2px solid #d4af37;
-    padding: 10px 22px;
-    border-radius: 10px;
-    font-weight: 700;
-    cursor: pointer;
+    background: linear-gradient(145deg, #0284c7, #2563eb);
+    color: #ffffff;
+    border: 2px solid #bae6fd;
+    box-shadow: 0 5px 15px rgba(37, 99, 235, 0.45);
+  }
+  .qa-btn-xiu:hover:not(:disabled), .qa-btn-tai:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .qa-btn-xiu:disabled, .qa-btn-tai:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
   .qa-result-msg {
     margin-top: 12px;
     font-size: 14px;
     font-weight: 600;
-    color: #ffd700;
+    color: #7dd3fc;
     line-height: 1.5;
   }
 </style>
@@ -905,18 +1011,23 @@
     <button type="button" id="qaSpinBtn" class="qa-btn" onclick="qaStartSpin()">🎯 QUAY NGAY</button>
     <div id="qaSpinStatus" class="qa-result-msg"></div>
 
-    <!-- BƯỚC 2: TÀI XỈU -->
+    <!-- BƯỚC 2: BÁT ĐĨA TÀI XỈU THƯ PHÁP -->
     <div id="qaTxBox" class="qa-tx-area locked">
-      <div class="qa-step-badge">BƯỚC 2: ĐOÁN TÀI XỈU ĐỂ NHẬN QUÀ</div>
-      <div style="font-size: 13px; color: #ccc;">Xỉu: 3 – 10 điểm &nbsp;|&nbsp; Tài: 11 – 18 điểm</div>
-      <div class="qa-dice-row">
-        <div class="qa-die" id="qaDie1">🎲</div>
-        <div class="qa-die" id="qaDie2">🎲</div>
-        <div class="qa-die" id="qaDie3">🎲</div>
+      <div class="qa-step-badge">BƯỚC 2: CHỌN CỬA & MỞ BÁT NHẬN QUÀ</div>
+      <div class="qa-calligraphy-title">Tài &nbsp;✦&nbsp; Xỉu</div>
+
+      <div class="qa-plate-wrap">
+        <div class="qa-plate-inner">
+          <div class="qa-die" id="qaDie1">🎲</div>
+          <div class="qa-die" id="qaDie2">🎲</div>
+          <div class="qa-die" id="qaDie3">🎲</div>
+        </div>
+        <div class="qa-bowl" id="qaBowl" onclick="qaRevealBowl()">QUỐC ANH</div>
       </div>
+
       <div class="qa-tx-btns">
-        <button type="button" id="qaBtnXiu" class="qa-btn-xiu" onclick="qaPlayTx('XIU')">Chọn XỈU (3-10)</button>
-        <button type="button" id="qaBtnTai" class="qa-btn-tai" onclick="qaPlayTx('TAI')">Chọn TÀI (11-18)</button>
+        <button type="button" id="qaBtnXiu" class="qa-btn-xiu" onclick="qaPlayTx('XIU')">Xỉu</button>
+        <button type="button" id="qaBtnTai" class="qa-btn-tai" onclick="qaPlayTx('TAI')">Tài</button>
       </div>
       <div id="qaTxStatus" class="qa-result-msg"></div>
     </div>
@@ -925,15 +1036,19 @@
 
 <script>
 (function() {
+  // === CHỈNH TỶ LỆ THẮNG TÀI XỈU TẠI ĐÂY (30 = 30% thắng / 70% thua) ===
+  const WIN_RATE = 30;
+
+  // === CHỈNH DANH SÁCH QUÀ & TỶ LỆ (%) VÒNG QUAY TẠI ĐÂY (Tổng weight = 100) ===
   const prizes = [
-    { label: "Giảm 10k Cắt", weight: 25, color: "#1f1f1f", text: "#fff" },
-    { label: "Tặng Gội Đầu", weight: 22, color: "#d4af37", text: "#111" },
-    { label: "Giảm 15% Uốn", weight: 15, color: "#2b2b2b", text: "#fff" },
-    { label: "Giảm 15% Nhuộm", weight: 15, color: "#b8860b", text: "#111" },
-    { label: "Giảm 20k Combo", weight: 12, color: "#1f1f1f", text: "#fff" },
-    { label: "Vuốt Sáp Free", weight: 8.99, color: "#d4af37", text: "#111" },
-    { label: "Giảm 50k Uốn/Nhuộm", weight: 2, color: "#2b2b2b", text: "#fff" },
-    { label: "FREE 100%", weight: 0.01, color: "#d9363e", text: "#fff" }
+    { label: "Giảm 10k Cắt", weight: 25, color: "#0f294a", text: "#e0f2fe" },
+    { label: "Tặng Gội Đầu", weight: 22, color: "#0284c7", text: "#ffffff" },
+    { label: "Giảm 15% Uốn", weight: 15, color: "#1e3a8a", text: "#e0f2fe" },
+    { label: "Giảm 15% Nhuộm", weight: 15, color: "#38bdf8", text: "#082f49" },
+    { label: "Giảm 20k Combo", weight: 12, color: "#0f294a", text: "#e0f2fe" },
+    { label: "Vuốt Sáp Free", weight: 8.99, color: "#0284c7", text: "#ffffff" },
+    { label: "Giảm 50k Uốn/Nhuộm", weight: 2, color: "#1e3a8a", text: "#e0f2fe" },
+    { label: "FREE 100%", weight: 0.01, color: "#e11d48", text: "#ffffff" }
   ];
 
   const canvas = document.getElementById("qaWheelCanvas");
@@ -942,6 +1057,7 @@
   const arc = (2 * Math.PI) / numSlices;
   let selectedPrize = null;
   let currentRotation = 0;
+  let pendingOutcome = null;
 
   function drawWheel() {
     for (let i = 0; i < numSlices; i++) {
@@ -951,7 +1067,7 @@
       ctx.moveTo(160, 160);
       ctx.arc(160, 160, 156, angle, angle + arc);
       ctx.fill();
-      ctx.strokeStyle = "#333";
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.35)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
@@ -967,13 +1083,18 @@
   }
   drawWheel();
 
-  // Kiểm tra giới hạn 1 lượt/ngày
-  const todayKey = "qa_promo_" + new Date().toISOString().slice(0, 10);
+  const todayKey = "qa_promo_v3_" + new Date().toISOString().slice(0, 10);
   const savedData = JSON.parse(localStorage.getItem(todayKey) || "null");
   if (savedData) {
     document.getElementById("qaSpinBtn").disabled = true;
     document.getElementById("qaSpinStatus").innerText = "Quà quay được: " + savedData.prize;
     if (savedData.finished) {
+      document.getElementById("qaBtnXiu").disabled = true;
+      document.getElementById("qaBtnTai").disabled = true;
+      document.getElementById("qaDie1").innerText = savedData.dices[0];
+      document.getElementById("qaDie2").innerText = savedData.dices[1];
+      document.getElementById("qaDie3").innerText = savedData.dices[2];
+      document.getElementById("qaBowl").classList.add("opened");
       document.getElementById("qaTxStatus").innerText = savedData.finalMsg;
     } else {
       selectedPrize = savedData.prize;
@@ -999,7 +1120,6 @@
     selectedPrize = prizes[winIndex].label;
 
     const sliceDeg = 360 / numSlices;
-    // Kim chỉ ở đỉnh (270 độ theo hệ tọa độ canvas)
     const targetAngle = 270 - (winIndex * sliceDeg + sliceDeg / 2);
     const extraSpins = 360 * 6;
     currentRotation = extraSpins + ((targetAngle % 360) + 360) % 360;
@@ -1008,11 +1128,22 @@
 
     setTimeout(() => {
       document.getElementById("qaSpinStatus").innerHTML =
-        "🎉 Phần quà mục tiêu: <b>" + selectedPrize + "</b><br>👇 Chơi Tài Xỉu bên dưới để mở khóa quà!";
+        "🎉 Phần quà mục tiêu: <b>" + selectedPrize + "</b><br>👇 Chọn Tài hoặc Xỉu bên dưới để xóc bát!";
       document.getElementById("qaTxBox").classList.remove("locked");
       localStorage.setItem(todayKey, JSON.stringify({ prize: selectedPrize, finished: false }));
     }, 4600);
   };
+
+  function generateDicesForSide(targetSide) {
+    while (true) {
+      const d1 = Math.floor(Math.random() * 6) + 1;
+      const d2 = Math.floor(Math.random() * 6) + 1;
+      const d3 = Math.floor(Math.random() * 6) + 1;
+      const sum = d1 + d2 + d3;
+      const side = sum <= 10 ? "XIU" : "TAI";
+      if (side === targetSide) return [d1, d2, d3, sum, side];
+    }
+  }
 
   function fillBookingNote(text) {
     const noteEl = document.querySelector("textarea, input[name*='note'], input[id*='note'], input[placeholder*='Ghi chú']");
@@ -1022,45 +1153,53 @@
   }
 
   window.qaPlayTx = function(choice) {
-    if (!selectedPrize) return;
+    if (!selectedPrize || pendingOutcome) return;
     document.getElementById("qaBtnXiu").disabled = true;
     document.getElementById("qaBtnTai").disabled = true;
 
-    let count = 0;
-    const rollTimer = setInterval(() => {
-      document.getElementById("qaDie1").innerText = Math.floor(Math.random() * 6) + 1;
-      document.getElementById("qaDie2").innerText = Math.floor(Math.random() * 6) + 1;
-      document.getElementById("qaDie3").innerText = Math.floor(Math.random() * 6) + 1;
-      count++;
-      if (count >= 12) {
-        clearInterval(rollTimer);
-        const d1 = Math.floor(Math.random() * 6) + 1;
-        const d2 = Math.floor(Math.random() * 6) + 1;
-        const d3 = Math.floor(Math.random() * 6) + 1;
-        const sum = d1 + d2 + d3;
-        const outcome = sum <= 10 ? "XIU" : "TAI";
-        const outcomeLabel = outcome === "XIU" ? "XỈU" : "TÀI";
+    const bowl = document.getElementById("qaBowl");
+    bowl.innerText = "ĐANG XÓC...";
+    bowl.classList.add("shaking");
 
-        document.getElementById("qaDie1").innerText = d1;
-        document.getElementById("qaDie2").innerText = d2;
-        document.getElementById("qaDie3").innerText = d3;
+    const isWin = (Math.random() * 100) < WIN_RATE;
+    const resultSide = isWin ? choice : (choice === "XIU" ? "TAI" : "XIU");
+    const [d1, d2, d3, sum, outcome] = generateDicesForSide(resultSide);
 
-        let finalMsg = "";
-        if (choice === outcome) {
-          finalMsg = "🏆 Kết quả: " + d1 + "-" + d2 + "-" + d3 + " (" + sum + " điểm - " + outcomeLabel + "). CHÚC MỪNG! Bạn nhận được Voucher: [" + selectedPrize + "] (Đã tự điền vào Ghi chú đặt lịch).";
-          fillBookingNote("Voucher trúng thưởng: " + selectedPrize);
-        } else {
-          finalMsg = "😅 Kết quả: " + d1 + "-" + d2 + "-" + d3 + " (" + sum + " điểm - " + outcomeLabel + "). Tiếc quá chưa trúng [" + selectedPrize + "], hẹn bạn lượt chơi ngày mai nhé!";
-        }
+    setTimeout(() => {
+      bowl.classList.remove("shaking");
+      bowl.innerText = "CHẠM MỞ BÁT";
+      document.getElementById("qaDie1").innerText = d1;
+      document.getElementById("qaDie2").innerText = d2;
+      document.getElementById("qaDie3").innerText = d3;
 
-        document.getElementById("qaTxStatus").innerText = finalMsg;
-        localStorage.setItem(todayKey, JSON.stringify({
-          prize: selectedPrize,
-          finished: true,
-          finalMsg: finalMsg
-        }));
-      }
-    }, 80);
+      pendingOutcome = { choice, d1, d2, d3, sum, outcome, isWin };
+      document.getElementById("qaTxStatus").innerText = "🔥 Đã xóc xong! Chạm vào chiếc bát để mở thưởng!";
+    }, 1500);
+  };
+
+  window.qaRevealBowl = function() {
+    if (!pendingOutcome) return;
+    const { d1, d2, d3, sum, outcome, isWin } = pendingOutcome;
+    pendingOutcome = null;
+
+    document.getElementById("qaBowl").classList.add("opened");
+    const outcomeLabel = outcome === "XIU" ? "Xỉu" : "Tài";
+    let finalMsg = "";
+
+    if (isWin) {
+      finalMsg = "🏆 Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + sum + " điểm - " + outcomeLabel + "). CHÚC MỪNG! Bạn nhận được Voucher: [" + selectedPrize + "] (Đã tự điền vào Ghi chú đặt lịch).";
+      fillBookingNote("Voucher trúng thưởng: " + selectedPrize);
+    } else {
+      finalMsg = "😅 Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + sum + " điểm - " + outcomeLabel + "). Tiếc quá chưa trúng [" + selectedPrize + "], hẹn bạn lượt chơi ngày mai nhé!";
+    }
+
+    document.getElementById("qaTxStatus").innerText = finalMsg;
+    localStorage.setItem(todayKey, JSON.stringify({
+      prize: selectedPrize,
+      finished: true,
+      dices: [d1, d2, d3],
+      finalMsg: finalMsg
+    }));
   };
 })();
 </script>
