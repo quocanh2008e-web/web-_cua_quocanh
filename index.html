@@ -768,7 +768,7 @@
         <button type="button" class="style-tag" data-style="Mái chéo Sài Gòn">Mái chéo Sài Gòn</button>
       </div>
     </div>
-<!-- MINI GAME: VÒNG QUAY + BÁT ĐĨA TÀI XỈU THƯ PHÁP (TONE XANH BLUE) -->
+<!-- MINI GAME: VÒNG QUAY + BÁT ĐĨA TÀI XỈU THƯ PHÁP (3 LƯỢT THẬT + 1000 LƯỢT VUI VẺ) -->
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
 <style>
   .qa-game-box {
@@ -793,6 +793,21 @@
     font-size: 12px;
     letter-spacing: 8px;
     margin-bottom: 6px;
+  }
+  .qa-turn-bar {
+    display: inline-block;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid #38bdf8;
+    color: #e0f2fe;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .qa-turn-bar.fun-mode {
+    border-color: #f59e0b;
+    color: #fde68a;
   }
   .qa-step-badge {
     display: inline-block;
@@ -844,6 +859,19 @@
     cursor: pointer;
     box-shadow: 0 4px 14px rgba(29, 78, 216, 0.5);
     transition: 0.2s;
+  }
+  .qa-btn-next {
+    display: none;
+    margin: 12px auto 0;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 9px 20px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.45);
   }
   .qa-btn:disabled {
     opacity: 0.45;
@@ -912,8 +940,7 @@
     position: absolute;
     inset: 8px;
     border-radius: 50%;
-    background:
-      radial-gradient(circle at 30% 25%, #1e40af, #0f172a 78%, #020617 100%);
+    background: radial-gradient(circle at 30% 25%, #1e40af, #0f172a 78%, #020617 100%);
     border: 3px solid #38bdf8;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8), inset 0 0 14px rgba(56, 189, 248, 0.3);
     display: flex;
@@ -1002,6 +1029,10 @@
     <div class="section-title">🎁 Săn Voucher Cùng Quốc Anh BARBER</div>
   </div>
   <div class="qa-game-box">
+    <!-- BẢNG HIỂN THỊ SỐ LƯỢT -->
+    <div id="qaTurnBar" class="qa-turn-bar">Đang tải lượt chơi...</div>
+    <br>
+
     <!-- BƯỚC 1: VÒNG QUAY -->
     <div class="qa-step-badge">BƯỚC 1: QUAY CHỌN PHẦN QUÀ MỤC TIÊU</div>
     <div class="qa-wheel-wrap">
@@ -1030,16 +1061,18 @@
         <button type="button" id="qaBtnTai" class="qa-btn-tai" onclick="qaPlayTx('TAI')">Tài</button>
       </div>
       <div id="qaTxStatus" class="qa-result-msg"></div>
+      <button type="button" id="qaNextTurnBtn" class="qa-btn-next" onclick="qaResetForNextTurn()">🔄 CHƠI LƯỢT TIẾP THEO</button>
     </div>
   </div>
 </div>
 
 <script>
 (function() {
-  // === CHỈNH TỶ LỆ THẮNG TÀI XỈU TẠI ĐÂY (30 = 30% thắng / 70% thua) ===
-  const WIN_RATE = 30;
+  // === CẤU HÌNH SỐ LƯỢT & TỶ LỆ ===
+  const MAX_REAL_TURNS = 3;    // Mỗi máy được 3 lượt chơi thật nhận Voucher
+  const MAX_FUN_TURNS = 1000;  // Sau 3 lượt thật có thêm 1000 lượt chơi vui vẻ
+  const WIN_RATE = 30;         // Tỷ lệ thắng Tài/Xỉu: 30% thắng / 70% thua
 
-  // === CHỈNH DANH SÁCH QUÀ & TỶ LỆ (%) VÒNG QUAY TẠI ĐÂY (Tổng weight = 100) ===
   const prizes = [
     { label: "Giảm 10k Cắt", weight: 25, color: "#0f294a", text: "#e0f2fe" },
     { label: "Tặng Gội Đầu", weight: 22, color: "#0284c7", text: "#ffffff" },
@@ -1058,6 +1091,30 @@
   let selectedPrize = null;
   let currentRotation = 0;
   let pendingOutcome = null;
+
+  // Lưu trạng thái trên từng thiết bị
+  const STORAGE_KEY = "qa_barber_device_turns_v1";
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+    realUsed: 0,
+    funUsed: 0
+  };
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function updateTurnBar() {
+    const bar = document.getElementById("qaTurnBar");
+    if (state.realUsed < MAX_REAL_TURNS) {
+      const leftReal = MAX_REAL_TURNS - state.realUsed;
+      bar.classList.remove("fun-mode");
+      bar.innerHTML = "🎟️ Lượt chơi thật nhận Voucher: <b>" + leftReal + "/" + MAX_REAL_TURNS + "</b>";
+    } else {
+      const leftFun = Math.max(0, MAX_FUN_TURNS - state.funUsed);
+      bar.classList.add("fun-mode");
+      bar.innerHTML = "🎮 Đã hết 3 lượt thật &bull; Chế độ Chơi Vui Vẻ: <b>" + leftFun + "/" + MAX_FUN_TURNS + "</b> lượt";
+    }
+  }
 
   function drawWheel() {
     for (let i = 0; i < numSlices; i++) {
@@ -1082,24 +1139,11 @@
     }
   }
   drawWheel();
+  updateTurnBar();
 
-  const todayKey = "qa_promo_v3_" + new Date().toISOString().slice(0, 10);
-  const savedData = JSON.parse(localStorage.getItem(todayKey) || "null");
-  if (savedData) {
+  if (state.realUsed >= MAX_REAL_TURNS && state.funUsed >= MAX_FUN_TURNS) {
     document.getElementById("qaSpinBtn").disabled = true;
-    document.getElementById("qaSpinStatus").innerText = "Quà quay được: " + savedData.prize;
-    if (savedData.finished) {
-      document.getElementById("qaBtnXiu").disabled = true;
-      document.getElementById("qaBtnTai").disabled = true;
-      document.getElementById("qaDie1").innerText = savedData.dices[0];
-      document.getElementById("qaDie2").innerText = savedData.dices[1];
-      document.getElementById("qaDie3").innerText = savedData.dices[2];
-      document.getElementById("qaBowl").classList.add("opened");
-      document.getElementById("qaTxStatus").innerText = savedData.finalMsg;
-    } else {
-      selectedPrize = savedData.prize;
-      document.getElementById("qaTxBox").classList.remove("locked");
-    }
+    document.getElementById("qaSpinStatus").innerText = "Bạn đã dùng hết toàn bộ lượt chơi trên thiết bị này!";
   }
 
   function pickWeightedIndex() {
@@ -1113,16 +1157,20 @@
   }
 
   window.qaStartSpin = function() {
+    if (state.realUsed >= MAX_REAL_TURNS && state.funUsed >= MAX_FUN_TURNS) return;
     const spinBtn = document.getElementById("qaSpinBtn");
     spinBtn.disabled = true;
+    document.getElementById("qaNextTurnBtn").style.display = "none";
 
     const winIndex = pickWeightedIndex();
     selectedPrize = prizes[winIndex].label;
 
     const sliceDeg = 360 / numSlices;
     const targetAngle = 270 - (winIndex * sliceDeg + sliceDeg / 2);
-    const extraSpins = 360 * 6;
-    currentRotation = extraSpins + ((targetAngle % 360) + 360) % 360;
+    const currentMod = currentRotation % 360;
+    const targetMod = ((targetAngle % 360) + 360) % 360;
+    const delta = (targetMod - currentMod + 360) % 360;
+    currentRotation += 360 * 6 + delta;
 
     canvas.style.transform = "rotate(" + currentRotation + "deg)";
 
@@ -1130,7 +1178,8 @@
       document.getElementById("qaSpinStatus").innerHTML =
         "🎉 Phần quà mục tiêu: <b>" + selectedPrize + "</b><br>👇 Chọn Tài hoặc Xỉu bên dưới để xóc bát!";
       document.getElementById("qaTxBox").classList.remove("locked");
-      localStorage.setItem(todayKey, JSON.stringify({ prize: selectedPrize, finished: false }));
+      document.getElementById("qaBtnXiu").disabled = false;
+      document.getElementById("qaBtnTai").disabled = false;
     }, 4600);
   };
 
@@ -1184,22 +1233,58 @@
 
     document.getElementById("qaBowl").classList.add("opened");
     const outcomeLabel = outcome === "XIU" ? "Xỉu" : "Tài";
-    let finalMsg = "";
+    const isRealTurn = state.realUsed < MAX_REAL_TURNS;
 
-    if (isWin) {
-      finalMsg = "🏆 Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + sum + " điểm - " + outcomeLabel + "). CHÚC MỪNG! Bạn nhận được Voucher: [" + selectedPrize + "] (Đã tự điền vào Ghi chú đặt lịch).";
-      fillBookingNote("Voucher trúng thưởng: " + selectedPrize);
+    if (isRealTurn) {
+      state.realUsed += 1;
     } else {
-      finalMsg = "😅 Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + sum + " điểm - " + outcomeLabel + "). Tiếc quá chưa trúng [" + selectedPrize + "], hẹn bạn lượt chơi ngày mai nhé!";
+      state.funUsed += 1;
+    }
+    saveState();
+    updateTurnBar();
+
+    let finalMsg = "";
+    if (isRealTurn) {
+      if (isWin) {
+        finalMsg = "🏆 Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + outcomeLabel + "). CHÚC MỪNG! Bạn trúng Voucher THẬT: [" + selectedPrize + "] (Đã tự điền vào Ghi chú đặt lịch).";
+        fillBookingNote("Voucher trúng thưởng: " + selectedPrize);
+      } else {
+        finalMsg = "😅 Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + outcomeLabel + "). Tiếc quá chưa trúng [" + selectedPrize + "] ở lượt thật này!";
+      }
+    } else {
+      if (isWin) {
+        finalMsg = "🎉 [CHƠI VUI VẺ] Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + outcomeLabel + "). Đoán chuẩn quá! (Lượt giải trí không tính Voucher).";
+      } else {
+        finalMsg = "😄 [CHƠI VUI VẺ] Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + outcomeLabel + "). Trượt mất rồi, bấm chơi tiếp lượt vui vẻ nhé!";
+      }
     }
 
     document.getElementById("qaTxStatus").innerText = finalMsg;
-    localStorage.setItem(todayKey, JSON.stringify({
-      prize: selectedPrize,
-      finished: true,
-      dices: [d1, d2, d3],
-      finalMsg: finalMsg
-    }));
+
+    if (state.realUsed < MAX_REAL_TURNS || state.funUsed < MAX_FUN_TURNS) {
+      const nextBtn = document.getElementById("qaNextTurnBtn");
+      nextBtn.style.display = "inline-block";
+      nextBtn.innerText = state.realUsed < MAX_REAL_TURNS
+        ? "🔄 CHƠI LƯỢT THẬT TIẾP THEO (" + (MAX_REAL_TURNS - state.realUsed) + " lượt còn lại)"
+        : "🎮 CHƠI TIẾP LƯỢT VUI VẺ";
+    }
+  };
+
+  window.qaResetForNextTurn = function() {
+    selectedPrize = null;
+    pendingOutcome = null;
+    document.getElementById("qaNextTurnBtn").style.display = "none";
+    document.getElementById("qaSpinBtn").disabled = false;
+    document.getElementById("qaSpinStatus").innerText = "";
+    document.getElementById("qaTxStatus").innerText = "";
+    document.getElementById("qaTxBox").classList.add("locked");
+
+    const bowl = document.getElementById("qaBowl");
+    bowl.classList.remove("opened", "shaking");
+    bowl.innerText = "QUỐC ANH";
+    document.getElementById("qaDie1").innerText = "🎲";
+    document.getElementById("qaDie2").innerText = "🎲";
+    document.getElementById("qaDie3").innerText = "🎲";
   };
 })();
 </script>
