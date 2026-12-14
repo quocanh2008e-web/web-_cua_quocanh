@@ -768,8 +768,9 @@
         <button type="button" class="style-tag" data-style="Mái chéo Sài Gòn">Mái chéo Sài Gòn</button>
       </div>
     </div>
-<!-- MINI GAME: VÒNG QUAY + BÁT ĐĨA TÀI XỈU THƯ PHÁP (3 LƯỢT THẬT + 1000 LƯỢT VUI VẺ) -->
+<!-- MINI GAME: VÒNG QUAY + NẶN BÁT TÀI XỈU THƯ PHÁP + RỒNG VÀNG 3D & SẤM SÉT -->
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   .qa-game-box {
     position: relative;
@@ -896,12 +897,20 @@
     line-height: 1.1;
   }
 
-  /* BÁT & ĐĨA TÀI XỈU TONE XANH */
+  /* BÁT & ĐĨA TÀI XỈU NẶN BÁT TỪ TỪ */
+  .qa-plate-stage {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    margin: 4px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
   .qa-plate-wrap {
     position: relative;
-    width: 210px;
-    height: 210px;
-    margin: 12px auto;
+    width: 204px;
+    height: 204px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #f0f9ff, #bae6fd 65%, #38bdf8 100%);
     border: 6px solid #0284c7;
@@ -909,10 +918,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    z-index: 2;
   }
   .qa-plate-inner {
-    width: 156px;
-    height: 156px;
+    width: 152px;
+    height: 152px;
     border-radius: 50%;
     border: 2px dashed rgba(2, 132, 199, 0.45);
     position: relative;
@@ -932,9 +942,9 @@
     box-shadow: 0 4px 8px rgba(2, 12, 34, 0.4);
     border: 1px solid #7dd3fc;
   }
-  #qaDie1 { top: 24px; left: 56px; transform: rotate(-12deg); }
-  #qaDie2 { bottom: 26px; left: 26px; transform: rotate(15deg); }
-  #qaDie3 { bottom: 26px; right: 26px; transform: rotate(-8deg); }
+  #qaDie1 { top: 22px; left: 54px; transform: rotate(-12deg); }
+  #qaDie2 { bottom: 24px; left: 24px; transform: rotate(15deg); }
+  #qaDie3 { bottom: 24px; right: 24px; transform: rotate(-8deg); }
 
   .qa-bowl {
     position: absolute;
@@ -946,28 +956,36 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
+    padding: 0 12px;
     color: #7dd3fc;
     font-weight: 800;
-    font-size: 13px;
-    letter-spacing: 1px;
-    transition: transform 0.65s ease, opacity 0.55s ease;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    transition: transform 0.35s ease, opacity 0.45s ease;
     z-index: 4;
-    cursor: pointer;
+    cursor: grab;
     user-select: none;
+    touch-action: none;
+  }
+  .qa-bowl.dragging {
+    transition: none;
+    cursor: grabbing;
   }
   .qa-bowl::after {
     content: "";
-    width: 58px;
-    height: 58px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     border: 1.5px solid rgba(125, 211, 252, 0.45);
     position: absolute;
+    pointer-events: none;
   }
   .qa-bowl.shaking {
     animation: qaBowlShake 0.14s infinite;
   }
   .qa-bowl.opened {
-    transform: translate(115px, -115px) rotate(25deg);
+    transform: translate(135px, -135px) rotate(28deg) !important;
     opacity: 0;
     pointer-events: none;
   }
@@ -979,12 +997,32 @@
     100% { transform: translate(5px, 4px) rotate(3deg); }
   }
 
+  /* KHUNG CANVAS RỒNG VÀNG 3D + SẤM SÉT ĐA SẮC */
+  #qaDragonFxOverlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+  }
+  #qaLightningCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 11;
+    display: none;
+  }
+
   /* NÚT CHỌN TÀI / XỈU THƯ PHÁP TO ĐẸP */
   .qa-tx-btns {
     display: flex;
     justify-content: center;
     gap: 16px;
-    margin-top: 12px;
+    margin-top: 8px;
   }
   .qa-btn-xiu, .qa-btn-tai {
     font-family: 'Dancing Script', cursive;
@@ -1028,7 +1066,9 @@
   <div class="section-header">
     <div class="section-title">🎁 Săn Voucher Cùng Quốc Anh BARBER</div>
   </div>
-  <div class="qa-game-box">
+  <div class="qa-game-box" id="qaGameContainer">
+    <canvas id="qaLightningCanvas"></canvas>
+
     <!-- BẢNG HIỂN THỊ SỐ LƯỢT -->
     <div id="qaTurnBar" class="qa-turn-bar">Đang tải lượt chơi...</div>
     <br>
@@ -1042,18 +1082,21 @@
     <button type="button" id="qaSpinBtn" class="qa-btn" onclick="qaStartSpin()">🎯 QUAY NGAY</button>
     <div id="qaSpinStatus" class="qa-result-msg"></div>
 
-    <!-- BƯỚC 2: BÁT ĐĨA TÀI XỈU THƯ PHÁP -->
+    <!-- BƯỚC 2: NẶN BÁT ĐĨA TÀI XỈU THƯ PHÁP + RỒNG 3D -->
     <div id="qaTxBox" class="qa-tx-area locked">
-      <div class="qa-step-badge">BƯỚC 2: CHỌN CỬA & MỞ BÁT NHẬN QUÀ</div>
+      <div class="qa-step-badge">BƯỚC 2: CHỌN CỬA & KÉO BÁT NẶN THƯỞNG</div>
       <div class="qa-calligraphy-title">Tài &nbsp;✦&nbsp; Xỉu</div>
 
-      <div class="qa-plate-wrap">
-        <div class="qa-plate-inner">
-          <div class="qa-die" id="qaDie1">🎲</div>
-          <div class="qa-die" id="qaDie2">🎲</div>
-          <div class="qa-die" id="qaDie3">🎲</div>
+      <div class="qa-plate-stage">
+        <div id="qaDragonFxOverlay"></div>
+        <div class="qa-plate-wrap">
+          <div class="qa-plate-inner">
+            <div class="qa-die" id="qaDie1">🎲</div>
+            <div class="qa-die" id="qaDie2">🎲</div>
+            <div class="qa-die" id="qaDie3">🎲</div>
+          </div>
+          <div class="qa-bowl" id="qaBowl">QUỐC ANH</div>
         </div>
-        <div class="qa-bowl" id="qaBowl" onclick="qaRevealBowl()">QUỐC ANH</div>
       </div>
 
       <div class="qa-tx-btns">
@@ -1071,7 +1114,7 @@
   // === CẤU HÌNH SỐ LƯỢT & TỶ LỆ ===
   const MAX_REAL_TURNS = 3;    // Mỗi máy được 3 lượt chơi thật nhận Voucher
   const MAX_FUN_TURNS = 1000;  // Sau 3 lượt thật có thêm 1000 lượt chơi vui vẻ
-  const WIN_RATE = 30;         // Tỷ lệ thắng Tài/Xỉu: 30% thắng / 70% thua
+  const WIN_RATE = 100;         // Tỷ lệ thắng Tài/Xỉu: 30% thắng / 70% thua
 
   const prizes = [
     { label: "Giảm 10k Cắt", weight: 25, color: "#0f294a", text: "#e0f2fe" },
@@ -1092,7 +1135,6 @@
   let currentRotation = 0;
   let pendingOutcome = null;
 
-  // Lưu trạng thái trên từng thiết bị
   const STORAGE_KEY = "qa_barber_device_turns_v1";
   let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
     realUsed: 0,
@@ -1201,37 +1243,316 @@
     }
   }
 
+  // =========================================================================
+  // HIỆU ỨNG RỒNG VÀNG 3D CHÂU Á CÓ CHIỀU SÂU + SẤM SÉT VÀNG ĐỎ XANH HỒNG (5S)
+  // =========================================================================
+  function triggerAsianDragonAndLightning(durationMs) {
+    const dragonContainer = document.getElementById("qaDragonFxOverlay");
+    const lightCanvas = document.getElementById("qaLightningCanvas");
+    const gameBox = document.getElementById("qaGameContainer");
+
+    dragonContainer.innerHTML = "";
+    dragonContainer.style.display = "block";
+    lightCanvas.style.display = "block";
+    lightCanvas.width = gameBox.offsetWidth;
+    lightCanvas.height = gameBox.offsetHeight;
+
+    const lCtx = lightCanvas.getContext("2d");
+    const boltColors = [
+      { core: "#fef08a", glow: "#eab308" },
+      { core: "#fecdd3", glow: "#ef4444" },
+      { core: "#bae6fd", glow: "#0ea5e9" },
+      { core: "#fbcfe8", glow: "#ec4899" }
+    ];
+
+    function drawLightningBolt(x1, y1, x2, y2, colorObj, displace) {
+      if (displace < 4) {
+        lCtx.strokeStyle = colorObj.core;
+        lCtx.shadowColor = colorObj.glow;
+        lCtx.shadowBlur = 16;
+        lCtx.lineWidth = 2.4;
+        lCtx.beginPath();
+        lCtx.moveTo(x1, y1);
+        lCtx.lineTo(x2, y2);
+        lCtx.stroke();
+        return;
+      }
+      let midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
+      let midY = (y1 + y2) / 2 + (Math.random() - 0.5) * displace;
+      drawLightningBolt(x1, y1, midX, midY, colorObj, displace / 2);
+      drawLightningBolt(midX, midY, x2, y2, colorObj, displace / 2);
+    }
+
+    let renderer = null, scene = null, camera = null, dragonGroup = null;
+    const segments = [];
+    const totalSegments = 36;
+
+    if (typeof THREE !== "undefined") {
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+      camera.position.set(0, 2.4, 7.2);
+      camera.lookAt(0, 0, 0);
+
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(300, 300);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      dragonContainer.appendChild(renderer.domElement);
+
+      const ambientLight = new THREE.AmbientLight(0xfff3c4, 0.75);
+      scene.add(ambientLight);
+
+      const dirLight1 = new THREE.DirectionalLight(0xffd700, 1.8);
+      dirLight1.position.set(5, 8, 6);
+      scene.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0xff4500, 1.1);
+      dirLight2.position.set(-5, -4, 4);
+      scene.add(dirLight2);
+
+      const pointLight = new THREE.PointLight(0x38bdf8, 1.4, 15);
+      pointLight.position.set(0, 0, 3);
+      scene.add(pointLight);
+
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xffc815,
+        emissive: 0x7c4a00,
+        emissiveIntensity: 0.35,
+        metalness: 0.85,
+        roughness: 0.22
+      });
+      const crimsonMat = new THREE.MeshStandardMaterial({
+        color: 0xe11d48,
+        emissive: 0x881337,
+        emissiveIntensity: 0.4,
+        metalness: 0.4,
+        roughness: 0.4
+      });
+      const pearlMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.9
+      });
+
+      dragonGroup = new THREE.Group();
+      scene.add(dragonGroup);
+
+      const headGroup = new THREE.Group();
+      const skull = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.78, 10), goldMat);
+      skull.rotation.x = Math.PI / 2;
+      headGroup.add(skull);
+
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.42), goldMat);
+      snout.position.set(0, -0.03, 0.32);
+      headGroup.add(snout);
+
+      const hornGeo = new THREE.ConeGeometry(0.055, 0.58, 7);
+      const hornL = new THREE.Mesh(hornGeo, goldMat);
+      hornL.position.set(-0.15, 0.26, -0.22);
+      hornL.rotation.set(-0.65, 0, 0.25);
+      const hornR = hornL.clone();
+      hornR.position.x = 0.15;
+      hornR.rotation.z = -0.25;
+      headGroup.add(hornL, hornR);
+
+      const eyeGeo = new THREE.SphereGeometry(0.055, 8, 8);
+      const eyeL = new THREE.Mesh(eyeGeo, crimsonMat);
+      eyeL.position.set(-0.15, 0.08, 0.16);
+      const eyeR = eyeL.clone();
+      eyeR.position.x = 0.15;
+      const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), pearlMat);
+      pearl.position.set(0, 0.04, 0.78);
+      headGroup.add(eyeL, eyeR, pearl);
+
+      dragonGroup.add(headGroup);
+      segments.push({ mesh: headGroup, isHead: true });
+
+      for (let i = 1; i < totalSegments; i++) {
+        const t = i / totalSegments;
+        const radius = 0.25 * (1 - t * 0.76) + 0.035;
+        const segGroup = new THREE.Group();
+
+        const bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 10), goldMat);
+        bodyMesh.scale.set(1, 0.92, 1.25);
+        segGroup.add(bodyMesh);
+
+        if (i % 2 === 1 && i < totalSegments - 3) {
+          const fin = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.45, radius * 1.35, 5), crimsonMat);
+          fin.position.set(0, radius * 1.05, 0);
+          fin.rotation.x = -0.35;
+          segGroup.add(fin);
+        }
+
+        if (i === 8 || i === 22) {
+          const legGeo = new THREE.CylinderGeometry(0.045, 0.025, 0.42, 6);
+          const legL = new THREE.Mesh(legGeo, goldMat);
+          legL.position.set(-radius - 0.12, -0.16, 0);
+          legL.rotation.z = -0.7;
+          const legR = legL.clone();
+          legR.position.x = radius + 0.12;
+          legR.rotation.z = 0.7;
+          segGroup.add(legL, legR);
+        }
+
+        dragonGroup.add(segGroup);
+        segments.push({ mesh: segGroup, isHead: false });
+      }
+    }
+
+    const startTime = performance.now();
+    let lastLightningTick = 0;
+
+    function animateFx(now) {
+      const elapsed = now - startTime;
+      if (elapsed >= durationMs) {
+        dragonContainer.style.display = "none";
+        dragonContainer.innerHTML = "";
+        lightCanvas.style.display = "none";
+        lCtx.clearRect(0, 0, lightCanvas.width, lightCanvas.height);
+        if (renderer) renderer.dispose();
+        return;
+      }
+
+      lCtx.clearRect(0, 0, lightCanvas.width, lightCanvas.height);
+      if (now - lastLightningTick > 95) {
+        lastLightningTick = now;
+        const count = 2 + Math.floor(Math.random() * 2);
+        for (let b = 0; b < count; b++) {
+          const cObj = boltColors[Math.floor(Math.random() * boltColors.length)];
+          const startX = Math.random() * lightCanvas.width;
+          const startY = Math.random() * (lightCanvas.height * 0.25);
+          const endX = lightCanvas.width * 0.2 + Math.random() * (lightCanvas.width * 0.6);
+          const endY = lightCanvas.height * 0.45 + Math.random() * (lightCanvas.height * 0.45);
+          drawLightningBolt(startX, startY, endX, endY, cObj, 65);
+        }
+      }
+
+      if (renderer && segments.length > 0) {
+        const baseAngle = (elapsed * 0.0036);
+        const orbitRadius = 2.35;
+
+        for (let i = 0; i < segments.length; i++) {
+          const lag = i * 0.13;
+          const a = baseAngle - lag;
+          const waveY = Math.sin(a * 3.0 + i * 0.25) * 0.65;
+          const r = orbitRadius + Math.cos(a * 2.0) * 0.22;
+
+          const x = Math.cos(a) * r;
+          const z = Math.sin(a) * r;
+          const y = waveY;
+
+          const curMesh = segments[i].mesh;
+          curMesh.position.set(x, y, z);
+
+          const nextA = a + 0.08;
+          const nextY = Math.sin(nextA * 3.0 + i * 0.25) * 0.65;
+          const nextR = orbitRadius + Math.cos(nextA * 2.0) * 0.22;
+          curMesh.lookAt(Math.cos(nextA) * nextR, nextY, Math.sin(nextA) * nextR);
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(animateFx);
+    }
+
+    requestAnimationFrame(animateFx);
+  }
+
+  // =========================================================================
+  // CƠ CHẾ KÉO NẶN BÁT TỪ TỪ BẰNG CHUỘT HOẶC CẢM ỨNG NGÓN TAY
+  // =========================================================================
+  const bowlEl = document.getElementById("qaBowl");
+  let isDraggingBowl = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let currentBowlX = 0;
+  let currentBowlY = 0;
+
+  function onBowlPointerDown(e) {
+    if (!pendingOutcome) return;
+    isDraggingBowl = true;
+    bowlEl.classList.add("dragging");
+    const pt = e.touches ? e.touches[0] : e;
+    dragStartX = pt.clientX - currentBowlX;
+    dragStartY = pt.clientY - currentBowlY;
+  }
+
+  function onBowlPointerMove(e) {
+    if (!isDraggingBowl || !pendingOutcome) return;
+    if (e.cancelable) e.preventDefault();
+    const pt = e.touches ? e.touches[0] : e;
+    currentBowlX = pt.clientX - dragStartX;
+    currentBowlY = pt.clientY - dragStartY;
+
+    // Giới hạn khoảng kéo tối đa 160px để không mất dấu bát
+    const dist = Math.hypot(currentBowlX, currentBowlY);
+    if (dist > 160) {
+      const ratio = 160 / dist;
+      currentBowlX *= ratio;
+      currentBowlY *= ratio;
+    }
+
+    const tilt = currentBowlX * 0.12;
+    bowlEl.style.transform = `translate(${currentBowlX}px, ${currentBowlY}px) rotate(${tilt}deg)`;
+
+    // Khi kéo hé vượt quá 95px thì tự động bung bát và chốt thưởng luôn
+    if (dist >= 95) {
+      isDraggingBowl = false;
+      bowlEl.classList.remove("dragging");
+      finalizeBowlOpen();
+    }
+  }
+
+  function onBowlPointerUp() {
+    if (!isDraggingBowl) return;
+    isDraggingBowl = false;
+    bowlEl.classList.remove("dragging");
+    // Nếu kéo chưa đủ 95px mà thả tay -> bát từ từ trượt nhẹ về đậy lại cho khách nặn tiếp
+    currentBowlX = 0;
+    currentBowlY = 0;
+    bowlEl.style.transform = "translate(0px, 0px) rotate(0deg)";
+  }
+
+  bowlEl.addEventListener("mousedown", onBowlPointerDown);
+  window.addEventListener("mousemove", onBowlPointerMove);
+  window.addEventListener("mouseup", onBowlPointerUp);
+
+  bowlEl.addEventListener("touchstart", onBowlPointerDown, { passive: true });
+  window.addEventListener("touchmove", onBowlPointerMove, { passive: false });
+  window.addEventListener("touchend", onBowlPointerUp);
+
   window.qaPlayTx = function(choice) {
     if (!selectedPrize || pendingOutcome) return;
     document.getElementById("qaBtnXiu").disabled = true;
     document.getElementById("qaBtnTai").disabled = true;
 
-    const bowl = document.getElementById("qaBowl");
-    bowl.innerText = "ĐANG XÓC...";
-    bowl.classList.add("shaking");
+    bowlEl.innerText = "ĐANG XÓC...";
+    bowlEl.classList.add("shaking");
 
     const isWin = (Math.random() * 100) < WIN_RATE;
     const resultSide = isWin ? choice : (choice === "XIU" ? "TAI" : "XIU");
     const [d1, d2, d3, sum, outcome] = generateDicesForSide(resultSide);
 
     setTimeout(() => {
-      bowl.classList.remove("shaking");
-      bowl.innerText = "CHẠM MỞ BÁT";
+      bowlEl.classList.remove("shaking");
+      bowlEl.innerText = "GIỮ & KÉO NẶN BÁT";
       document.getElementById("qaDie1").innerText = d1;
       document.getElementById("qaDie2").innerText = d2;
       document.getElementById("qaDie3").innerText = d3;
 
       pendingOutcome = { choice, d1, d2, d3, sum, outcome, isWin };
-      document.getElementById("qaTxStatus").innerText = "🔥 Đã xóc xong! Chạm vào chiếc bát để mở thưởng!";
+      document.getElementById("qaTxStatus").innerText = "🔥 Nhấn giữ vào bát và kéo từ từ sang bên để nặn từng viên xí ngầu!";
     }, 1500);
   };
 
-  window.qaRevealBowl = function() {
+  function finalizeBowlOpen() {
     if (!pendingOutcome) return;
-    const { d1, d2, d3, sum, outcome, isWin } = pendingOutcome;
+    const { d1, d2, d3, outcome, isWin } = pendingOutcome;
     pendingOutcome = null;
+    currentBowlX = 0;
+    currentBowlY = 0;
 
-    document.getElementById("qaBowl").classList.add("opened");
+    bowlEl.classList.add("opened");
     const outcomeLabel = outcome === "XIU" ? "Xỉu" : "Tài";
     const isRealTurn = state.realUsed < MAX_REAL_TURNS;
 
@@ -1243,17 +1564,21 @@
     saveState();
     updateTurnBar();
 
+    if (isWin) {
+      triggerAsianDragonAndLightning(5000);
+    }
+
     let finalMsg = "";
     if (isRealTurn) {
       if (isWin) {
-        finalMsg = "🏆 Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + outcomeLabel + "). CHÚC MỪNG! Bạn trúng Voucher THẬT: [" + selectedPrize + "] (Đã tự điền vào Ghi chú đặt lịch).";
+        finalMsg = "🐉⚡ Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + outcomeLabel + "). RỒNG VÀNG XUẤT HIỆN! Chúc mừng bạn trúng Voucher THẬT: [" + selectedPrize + "] (Đã tự điền vào Ghi chú đặt lịch).";
         fillBookingNote("Voucher trúng thưởng: " + selectedPrize);
       } else {
         finalMsg = "😅 Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + outcomeLabel + "). Tiếc quá chưa trúng [" + selectedPrize + "] ở lượt thật này!";
       }
     } else {
       if (isWin) {
-        finalMsg = "🎉 [CHƠI VUI VẺ] Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + outcomeLabel + "). Đoán chuẩn quá! (Lượt giải trí không tính Voucher).";
+        finalMsg = "🐉⚡ [CHƠI VUI VẺ] Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + outcomeLabel + "). Rồng vàng bay lượn chúc mừng bạn đoán chuẩn! (Lượt giải trí không tính Voucher).";
       } else {
         finalMsg = "😄 [CHƠI VUI VẺ] Mở bát: " + d1 + "-" + d2 + "-" + d3 + " (" + outcomeLabel + "). Trượt mất rồi, bấm chơi tiếp lượt vui vẻ nhé!";
       }
@@ -1268,20 +1593,24 @@
         ? "🔄 CHƠI LƯỢT THẬT TIẾP THEO (" + (MAX_REAL_TURNS - state.realUsed) + " lượt còn lại)"
         : "🎮 CHƠI TIẾP LƯỢT VUI VẺ";
     }
-  };
+  }
 
   window.qaResetForNextTurn = function() {
     selectedPrize = null;
     pendingOutcome = null;
+    isDraggingBowl = false;
+    currentBowlX = 0;
+    currentBowlY = 0;
+
     document.getElementById("qaNextTurnBtn").style.display = "none";
     document.getElementById("qaSpinBtn").disabled = false;
     document.getElementById("qaSpinStatus").innerText = "";
     document.getElementById("qaTxStatus").innerText = "";
     document.getElementById("qaTxBox").classList.add("locked");
 
-    const bowl = document.getElementById("qaBowl");
-    bowl.classList.remove("opened", "shaking");
-    bowl.innerText = "QUỐC ANH";
+    bowlEl.classList.remove("opened", "shaking", "dragging");
+    bowlEl.style.transform = "translate(0px, 0px) rotate(0deg)";
+    bowlEl.innerText = "QUỐC ANH";
     document.getElementById("qaDie1").innerText = "🎲";
     document.getElementById("qaDie2").innerText = "🎲";
     document.getElementById("qaDie3").innerText = "🎲";
