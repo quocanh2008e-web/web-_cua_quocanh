@@ -1243,8 +1243,8 @@
     }
   }
 
-  // =========================================================================
-  // HIỆU ỨNG RỒNG VÀNG 3D CHÂU Á CÓ CHIỀU SÂU + SẤM SÉT VÀNG ĐỎ XANH HỒNG (5S)
+// =========================================================================
+  // HIỆU ỨNG RỒNG VÀNG 5D/6D SẮC NÉT MỀM MẠI + SẤM SÉT VÀNG ĐỎ XANH HỒNG (5S)
   // =========================================================================
   function triggerAsianDragonAndLightning(durationMs) {
     const dragonContainer = document.getElementById("qaDragonFxOverlay");
@@ -1252,210 +1252,308 @@
     const gameBox = document.getElementById("qaGameContainer");
 
     dragonContainer.innerHTML = "";
-    dragonContainer.style.display = "block";
-    lightCanvas.style.display = "block";
-    lightCanvas.width = gameBox.offsetWidth;
-    lightCanvas.height = gameBox.offsetHeight;
+    dragonContainer.style.display = "none";
 
-    const lCtx = lightCanvas.getContext("2d");
+    // Phủ toàn bộ khung mini-game để rồng bay to, rộng và có chiều sâu 5D
+    lightCanvas.style.display = "block";
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = gameBox.offsetWidth;
+    const H = gameBox.offsetHeight;
+    lightCanvas.width = W * dpr;
+    lightCanvas.height = H * dpr;
+
+    const ctx = lightCanvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    // Tâm bát đĩa nằm ở nửa dưới khung mini-game
+    const centerX = W * 0.5;
+    const centerY = H * 0.66;
+
     const boltColors = [
-      { core: "#fef08a", glow: "#eab308" },
-      { core: "#fecdd3", glow: "#ef4444" },
-      { core: "#bae6fd", glow: "#0ea5e9" },
-      { core: "#fbcfe8", glow: "#ec4899" }
+      { core: "#fef08a", glow: "#eab308" }, // Vàng
+      { core: "#fecdd3", glow: "#ef4444" }, // Đỏ
+      { core: "#bae6fd", glow: "#0ea5e9" }, // Xanh
+      { core: "#fbcfe8", glow: "#ec4899" }  // Hồng
     ];
 
-    function drawLightningBolt(x1, y1, x2, y2, colorObj, displace) {
+    const sparks = [];
+    let bolts = [];
+    let lastBoltTime = 0;
+
+    function buildBolt(x1, y1, x2, y2, displace, pts) {
       if (displace < 4) {
-        lCtx.strokeStyle = colorObj.core;
-        lCtx.shadowColor = colorObj.glow;
-        lCtx.shadowBlur = 16;
-        lCtx.lineWidth = 2.4;
-        lCtx.beginPath();
-        lCtx.moveTo(x1, y1);
-        lCtx.lineTo(x2, y2);
-        lCtx.stroke();
+        pts.push({ x: x2, y: y2 });
         return;
       }
-      let midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
-      let midY = (y1 + y2) / 2 + (Math.random() - 0.5) * displace;
-      drawLightningBolt(x1, y1, midX, midY, colorObj, displace / 2);
-      drawLightningBolt(midX, midY, x2, y2, colorObj, displace / 2);
+      const mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * displace;
+      const my = (y1 + y2) * 0.5 + (Math.random() - 0.5) * displace;
+      buildBolt(x1, y1, mx, my, displace * 0.5, pts);
+      buildBolt(mx, my, x2, y2, displace * 0.5, pts);
     }
 
-    let renderer = null, scene = null, camera = null, dragonGroup = null;
-    const segments = [];
-    const totalSegments = 36;
+    // Quỹ đạo bay 3D mềm mại (X, Y, Z) quanh chiếc bát
+    function getDragonPoint(t) {
+      const angle = t * 3.8;
+      const rx = W * 0.42 * (1 + 0.14 * Math.sin(t * 2.1));
+      const ry = H * 0.25 * (1 + 0.18 * Math.cos(t * 1.7));
+      const z = Math.sin(angle); // -1 (xa) đến +1 (lao gần màn hình)
+      const perspective = 1 + z * 0.38; // Tạo độ sâu 5D phóng to thu nhỏ
+      const x = centerX + Math.cos(angle) * rx;
+      const y = centerY + Math.sin(angle * 1.35) * ry - z * 28;
+      return { x, y, z, scale: perspective };
+    }
 
-    if (typeof THREE !== "undefined") {
-      scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-      camera.position.set(0, 2.4, 7.2);
-      camera.lookAt(0, 0, 0);
+    // Vẽ đầu rồng châu Á uy nghi sắc nét
+    function drawAsianDragonHead(x, y, angle, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
 
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setSize(300, 300);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      dragonContainer.appendChild(renderer.domElement);
+      // Hào quang thần long tỏa sáng
+      const aura = ctx.createRadialGradient(5, 0, 4, 5, 0, 56);
+      aura.addColorStop(0, "rgba(255, 235, 130, 0.85)");
+      aura.addColorStop(0.5, "rgba(245, 158, 11, 0.35)");
+      aura.addColorStop(1, "rgba(245, 158, 11, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(5, 0, 56, 0, Math.PI * 2);
+      ctx.fill();
 
-      const ambientLight = new THREE.AmbientLight(0xfff3c4, 0.75);
-      scene.add(ambientLight);
-
-      const dirLight1 = new THREE.DirectionalLight(0xffd700, 1.8);
-      dirLight1.position.set(5, 8, 6);
-      scene.add(dirLight1);
-
-      const dirLight2 = new THREE.DirectionalLight(0xff4500, 1.1);
-      dirLight2.position.set(-5, -4, 4);
-      scene.add(dirLight2);
-
-      const pointLight = new THREE.PointLight(0x38bdf8, 1.4, 15);
-      pointLight.position.set(0, 0, 3);
-      scene.add(pointLight);
-
-      const goldMat = new THREE.MeshStandardMaterial({
-        color: 0xffc815,
-        emissive: 0x7c4a00,
-        emissiveIntensity: 0.35,
-        metalness: 0.85,
-        roughness: 0.22
-      });
-      const crimsonMat = new THREE.MeshStandardMaterial({
-        color: 0xe11d48,
-        emissive: 0x881337,
-        emissiveIntensity: 0.4,
-        metalness: 0.4,
-        roughness: 0.4
-      });
-      const pearlMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        emissive: 0x38bdf8,
-        emissiveIntensity: 0.9
-      });
-
-      dragonGroup = new THREE.Group();
-      scene.add(dragonGroup);
-
-      const headGroup = new THREE.Group();
-      const skull = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.78, 10), goldMat);
-      skull.rotation.x = Math.PI / 2;
-      headGroup.add(skull);
-
-      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.42), goldMat);
-      snout.position.set(0, -0.03, 0.32);
-      headGroup.add(snout);
-
-      const hornGeo = new THREE.ConeGeometry(0.055, 0.58, 7);
-      const hornL = new THREE.Mesh(hornGeo, goldMat);
-      hornL.position.set(-0.15, 0.26, -0.22);
-      hornL.rotation.set(-0.65, 0, 0.25);
-      const hornR = hornL.clone();
-      hornR.position.x = 0.15;
-      hornR.rotation.z = -0.25;
-      headGroup.add(hornL, hornR);
-
-      const eyeGeo = new THREE.SphereGeometry(0.055, 8, 8);
-      const eyeL = new THREE.Mesh(eyeGeo, crimsonMat);
-      eyeL.position.set(-0.15, 0.08, 0.16);
-      const eyeR = eyeL.clone();
-      eyeR.position.x = 0.15;
-      const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), pearlMat);
-      pearl.position.set(0, 0.04, 0.78);
-      headGroup.add(eyeL, eyeR, pearl);
-
-      dragonGroup.add(headGroup);
-      segments.push({ mesh: headGroup, isHead: true });
-
-      for (let i = 1; i < totalSegments; i++) {
-        const t = i / totalSegments;
-        const radius = 0.25 * (1 - t * 0.76) + 0.035;
-        const segGroup = new THREE.Group();
-
-        const bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 10), goldMat);
-        bodyMesh.scale.set(1, 0.92, 1.25);
-        segGroup.add(bodyMesh);
-
-        if (i % 2 === 1 && i < totalSegments - 3) {
-          const fin = new THREE.Mesh(new THREE.ConeGeometry(radius * 0.45, radius * 1.35, 5), crimsonMat);
-          fin.position.set(0, radius * 1.05, 0);
-          fin.rotation.x = -0.35;
-          segGroup.add(fin);
-        }
-
-        if (i === 8 || i === 22) {
-          const legGeo = new THREE.CylinderGeometry(0.045, 0.025, 0.42, 6);
-          const legL = new THREE.Mesh(legGeo, goldMat);
-          legL.position.set(-radius - 0.12, -0.16, 0);
-          legL.rotation.z = -0.7;
-          const legR = legL.clone();
-          legR.position.x = radius + 0.12;
-          legR.rotation.z = 0.7;
-          segGroup.add(legL, legR);
-        }
-
-        dragonGroup.add(segGroup);
-        segments.push({ mesh: segGroup, isHead: false });
+      // Bờm lửa đỏ cam bay ngược mềm mại
+      for (let m = -3; m <= 3; m++) {
+        ctx.beginPath();
+        ctx.moveTo(-6, m * 4);
+        ctx.bezierCurveTo(-24, m * 10 - 8, -42, m * 12 + 8, -56, m * 8);
+        ctx.strokeStyle = m % 2 === 0 ? "#ef4444" : "#f59e0b";
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.stroke();
       }
+
+      // Cặp sừng rồng vàng uốn cong uy nghi
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-8, -8);
+      ctx.quadraticCurveTo(-28, -28, -48, -22);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-8, 8);
+      ctx.quadraticCurveTo(-28, 28, -48, 22);
+      ctx.stroke();
+
+      // Khối đầu rồng phủ gradient vàng kim 3D
+      const headGrad = ctx.createLinearGradient(-15, -18, 34, 18);
+      headGrad.addColorStop(0, "#b45309");
+      headGrad.addColorStop(0.45, "#facc15");
+      headGrad.addColorStop(0.75, "#fef08a");
+      headGrad.addColorStop(1, "#d97706");
+
+      ctx.fillStyle = headGrad;
+      ctx.shadowColor = "#f59e0b";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.moveTo(-16, -15);
+      ctx.quadraticCurveTo(6, -19, 26, -10);
+      ctx.quadraticCurveTo(36, -4, 34, 2);
+      ctx.lineTo(14, 5);
+      ctx.lineTo(30, 11);
+      ctx.quadraticCurveTo(10, 18, -16, 15);
+      ctx.closePath();
+      ctx.fill();
+
+      // Răng nanh trắng sắc bén
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(22, 3); ctx.lineTo(25, 9); ctx.lineTo(28, 3);
+      ctx.moveTo(20, 11); ctx.lineTo(23, 5); ctx.lineTo(26, 11);
+      ctx.fill();
+
+      // Mắt rồng rực lửa đỏ & đồng tử vàng
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.ellipse(6, -6, 5.5, 3.2, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(7, -6, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Đôi râu rồng mềm mại uốn lượn phía trước
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(28, -5);
+      ctx.bezierCurveTo(46, -24, 62, -6, 76, -20);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(26, 8);
+      ctx.bezierCurveTo(44, 26, 60, 10, 74, 24);
+      ctx.stroke();
+
+      // Ngọc minh châu phát sáng xanh trước miệng rồng
+      const pearlGrad = ctx.createRadialGradient(48, 0, 1, 48, 0, 12);
+      pearlGrad.addColorStop(0, "#ffffff");
+      pearlGrad.addColorStop(0.45, "#38bdf8");
+      pearlGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = pearlGrad;
+      ctx.beginPath();
+      ctx.arc(48, 0, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
     }
 
     const startTime = performance.now();
-    let lastLightningTick = 0;
 
-    function animateFx(now) {
+    function renderFrame(now) {
       const elapsed = now - startTime;
       if (elapsed >= durationMs) {
-        dragonContainer.style.display = "none";
-        dragonContainer.innerHTML = "";
         lightCanvas.style.display = "none";
-        lCtx.clearRect(0, 0, lightCanvas.width, lightCanvas.height);
-        if (renderer) renderer.dispose();
+        ctx.clearRect(0, 0, W, H);
         return;
       }
 
-      lCtx.clearRect(0, 0, lightCanvas.width, lightCanvas.height);
-      if (now - lastLightningTick > 95) {
-        lastLightningTick = now;
-        const count = 2 + Math.floor(Math.random() * 2);
-        for (let b = 0; b < count; b++) {
+      ctx.clearRect(0, 0, W, H);
+
+      // Ánh chớp nền nhẹ mỗi khi sét đánh
+      if (now - lastBoltTime > 110) {
+        lastBoltTime = now;
+        bolts = [];
+        const boltCount = 3;
+        for (let b = 0; b < boltCount; b++) {
           const cObj = boltColors[Math.floor(Math.random() * boltColors.length)];
-          const startX = Math.random() * lightCanvas.width;
-          const startY = Math.random() * (lightCanvas.height * 0.25);
-          const endX = lightCanvas.width * 0.2 + Math.random() * (lightCanvas.width * 0.6);
-          const endY = lightCanvas.height * 0.45 + Math.random() * (lightCanvas.height * 0.45);
-          drawLightningBolt(startX, startY, endX, endY, cObj, 65);
+          const sx = Math.random() * W;
+          const sy = Math.random() * (H * 0.2);
+          const ex = W * 0.15 + Math.random() * (W * 0.7);
+          const ey = H * 0.35 + Math.random() * (H * 0.55);
+          const pts = [{ x: sx, y: sy }];
+          buildBolt(sx, sy, ex, ey, 70, pts);
+          bolts.push({ pts, color: cObj, alpha: 1 });
         }
       }
 
-      if (renderer && segments.length > 0) {
-        const baseAngle = (elapsed * 0.0036);
-        const orbitRadius = 2.35;
-
-        for (let i = 0; i < segments.length; i++) {
-          const lag = i * 0.13;
-          const a = baseAngle - lag;
-          const waveY = Math.sin(a * 3.0 + i * 0.25) * 0.65;
-          const r = orbitRadius + Math.cos(a * 2.0) * 0.22;
-
-          const x = Math.cos(a) * r;
-          const z = Math.sin(a) * r;
-          const y = waveY;
-
-          const curMesh = segments[i].mesh;
-          curMesh.position.set(x, y, z);
-
-          const nextA = a + 0.08;
-          const nextY = Math.sin(nextA * 3.0 + i * 0.25) * 0.65;
-          const nextR = orbitRadius + Math.cos(nextA * 2.0) * 0.22;
-          curMesh.lookAt(Math.cos(nextA) * nextR, nextY, Math.sin(nextA) * nextR);
+      // 1. Vẽ tia sét đa sắc (Vàng, Đỏ, Xanh, Hồng)
+      for (let b = 0; b < bolts.length; b++) {
+        const bolt = bolts[b];
+        if (bolt.alpha <= 0.05) continue;
+        ctx.save();
+        ctx.globalAlpha = bolt.alpha;
+        ctx.strokeStyle = bolt.color.core;
+        ctx.shadowColor = bolt.color.glow;
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 2.8;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(bolt.pts[0].x, bolt.pts[0].y);
+        for (let p = 1; p < bolt.pts.length; p++) {
+          ctx.lineTo(bolt.pts[p].x, bolt.pts[p].y);
         }
-
-        renderer.render(scene, camera);
+        ctx.stroke();
+        ctx.restore();
+        bolt.alpha *= 0.86;
       }
 
-      requestAnimationFrame(animateFx);
+      // 2. Tính toán 85 đốt thân rồng mềm mại theo thời gian
+      const tHead = elapsed * 0.00135;
+      const totalNodes = 85;
+      const nodes = [];
+      for (let i = 0; i < totalNodes; i++) {
+        const pt = getDragonPoint(tHead - i * 0.014);
+        nodes.push(pt);
+      }
+
+      // Sinh hạt bụi vàng lấp lánh dọc thân rồng
+      if (Math.random() < 0.85) {
+        const rndNode = nodes[Math.floor(Math.random() * 45)];
+        sparks.push({
+          x: rndNode.x + (Math.random() - 0.5) * 20,
+          y: rndNode.y + (Math.random() - 0.5) * 20,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: -0.6 - Math.random() * 1.4,
+          r: (1.5 + Math.random() * 2.5) * rndNode.scale,
+          life: 1
+        });
+      }
+
+      // 3. Vẽ thân rồng từ đuôi lên cổ để các lớp vảy vàng xếp chồng 3D tự nhiên
+      for (let i = totalNodes - 1; i >= 1; i--) {
+        const cur = nodes[i];
+        const prev = nodes[i - 1];
+        const angle = Math.atan2(prev.y - cur.y, prev.x - cur.x);
+        const progress = i / totalNodes;
+        const baseRadius = 21 * Math.sin(Math.pow(1 - progress, 0.72) * Math.PI * 0.88) + 2.5;
+        const radius = baseRadius * cur.scale;
+
+        ctx.save();
+        ctx.translate(cur.x, cur.y);
+        ctx.rotate(angle);
+
+        // Vây lưng lửa đỏ cam uốn mềm dọc sống lưng
+        if (i % 2 === 0 && progress < 0.88) {
+          ctx.fillStyle = i % 4 === 0 ? "#ef4444" : "#f97316";
+          ctx.beginPath();
+          ctx.moveTo(-radius * 0.5, -radius * 0.7);
+          ctx.quadraticCurveTo(-radius * 1.4, -radius * 1.85, -radius * 2.1, -radius * 0.8);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Khối vảy rồng vàng ánh kim 3D có viền sáng tối tạo độ nổi
+        const scaleGrad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.3, radius * 0.1, 0, 0, radius);
+        scaleGrad.addColorStop(0, "#fef9c3");
+        scaleGrad.addColorStop(0.45, "#facc15");
+        scaleGrad.addColorStop(0.85, "#b45309");
+        scaleGrad.addColorStop(1, "#78350f");
+
+        ctx.fillStyle = scaleGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 1.25, radius, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Đường vân vảy sắc nét
+        ctx.strokeStyle = "rgba(254, 240, 138, 0.55)";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.82, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // 4. Vẽ đầu rồng ở vị trí dẫn đầu
+      const head = nodes[0];
+      const neck = nodes[1];
+      const headAngle = Math.atan2(head.y - neck.y, head.x - neck.x);
+      drawAsianDragonHead(head.x, head.y, headAngle, head.scale * 1.12);
+
+      // 5. Vẽ hạt lửa vàng bay lơ lửng
+      for (let s = sparks.length - 1; s >= 0; s--) {
+        const sp = sparks[s];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= 0.03;
+        if (sp.life <= 0) {
+          sparks.splice(s, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.life > 0.5 ? "#fef08a" : "#f59e0b";
+        ctx.shadowColor = "#f59e0b";
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderFrame);
     }
 
-    requestAnimationFrame(animateFx);
+    requestAnimationFrame(renderFrame);
   }
 
   // =========================================================================
@@ -1535,7 +1633,7 @@
 
     setTimeout(() => {
       bowlEl.classList.remove("shaking");
-      bowlEl.innerText = "GIỮ & KÉO NẶN BÁT";
+      bowlEl.innerText = "";
       document.getElementById("qaDie1").innerText = d1;
       document.getElementById("qaDie2").innerText = d2;
       document.getElementById("qaDie3").innerText = d3;
